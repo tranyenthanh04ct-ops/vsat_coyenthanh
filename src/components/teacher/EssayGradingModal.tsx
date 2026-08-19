@@ -34,11 +34,12 @@ export const EssayGradingModal: React.FC<EssayGradingModalProps> = ({
 }) => {
   if (!isOpen || !submission || !exam) return null;
 
-  const rubric = exam.essayPrompt.rubric || [
-    { id: 'crit_1', criteriaName: 'Cấu trúc đoạn văn 200 chữ', maxScore: 0.5, description: 'Đủ mở, thân, kết' },
-    { id: 'crit_2', criteriaName: 'Xác định đúng vấn đề', maxScore: 0.5, description: 'Đúng trọng tâm' },
-    { id: 'crit_3', criteriaName: 'Triển khai luận điểm & Dẫn chứng', maxScore: 1.25, description: 'Lí lẽ sâu sắc' },
-    { id: 'crit_4', criteriaName: 'Chính tả, ngữ pháp & Sáng tạo', maxScore: 0.75, description: 'Hành văn chuẩn xác' }
+  const maxEssayScore = exam.essayPrompt?.maxScore || 30.0;
+  const rubric = exam.essayPrompt?.rubric || [
+    { id: 'c1', criteriaName: 'Cấu trúc bài/đoạn văn nghị luận', maxScore: 5.0, description: 'Bố cục rõ ràng, mở/thân/kết mạch lạc' },
+    { id: 'c2', criteriaName: 'Xác định đúng vấn đề nghị luận', maxScore: 5.0, description: 'Đúng trọng tâm yêu cầu đề bài' },
+    { id: 'c3', criteriaName: 'Luận điểm, lí lẽ & Dẫn chứng', maxScore: 12.5, description: 'Lập luận sắc bén, dẫn chứng sinh động' },
+    { id: 'c4', criteriaName: 'Chính tả, ngữ pháp & Sáng tạo', maxScore: 7.5, description: 'Diễn đạt lưu loát, giàu hình ảnh và sáng tạo' }
   ];
 
   // Initialize state with existing or recommended scores
@@ -46,7 +47,6 @@ export const EssayGradingModal: React.FC<EssayGradingModalProps> = ({
     if (submission.essayGrading.criteriaScores) {
       return submission.essayGrading.criteriaScores;
     }
-    // Default initial scores
     const initial: Record<string, number> = {};
     rubric.forEach(r => {
       initial[r.id] = r.maxScore;
@@ -56,16 +56,16 @@ export const EssayGradingModal: React.FC<EssayGradingModalProps> = ({
 
   const [feedbackText, setFeedbackText] = useState<string>(
     submission.essayGrading.teacherFeedback ||
-    'Đoạn văn của em diễn đạt trôi chảy, lập luận có chiều sâu và xác định đúng trọng tâm vấn đề nghị luận. Dẫn chứng phong phú, có liên hệ thực tế bản thân tốt. Cần phát huy hơn nữa ở các bài sau!'
+    'Bài viết của em lập luận rất chặt chẽ, vốn từ phong phú và bám sát trọng tâm yêu cầu của đề bài. Dẫn chứng xác thực và có liên hệ sâu sắc. Cần tiếp tục phát huy năng lực nghị luận tốt này!'
   );
-
-  const [quickRemark, setQuickRemark] = useState<string>('');
 
   const currentEssayTotal: number = (Object.values(criteriaScores) as number[]).reduce(
     (sum: number, val: number) => sum + (Number(val) || 0),
     0
   );
-  const calculatedTotalScore: number = Number((submission.scores.mcqScore + currentEssayTotal).toFixed(2));
+
+  const autoScore = submission.scores.autoGradedScore ?? submission.scores.mcqScore ?? 0;
+  const calculatedTotalScore: number = Number((autoScore + currentEssayTotal).toFixed(1));
 
   const handleScoreChange = (critId: string, val: number, max: number) => {
     const clamped = Math.max(0, Math.min(max, val));
@@ -77,7 +77,7 @@ export const EssayGradingModal: React.FC<EssayGradingModalProps> = ({
   };
 
   const handleSave = () => {
-    onSaveGrading(submission.id, Number(currentEssayTotal.toFixed(2)), feedbackText.trim(), criteriaScores);
+    onSaveGrading(submission.id, Number(currentEssayTotal.toFixed(1)), feedbackText.trim(), criteriaScores);
     onClose();
   };
 
@@ -93,7 +93,7 @@ export const EssayGradingModal: React.FC<EssayGradingModalProps> = ({
             <div>
               <div className="flex items-center gap-2">
                 <h2 className="text-lg font-black tracking-tight text-white">
-                  Chấm Bài Viết Đoạn Văn Ngữ Văn
+                  Chấm Bài Viết Luận Môn Ngữ Văn (Thang 30 Điểm)
                 </h2>
                 <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-white/20 text-amber-300">
                   {submission.studentName} ({submission.studentCode})
@@ -120,7 +120,7 @@ export const EssayGradingModal: React.FC<EssayGradingModalProps> = ({
             {/* Essay Prompt Card */}
             <div className="p-3.5 bg-orange-50/80 border border-orange-200 rounded-2xl space-y-1">
               <span className="text-[10px] font-black uppercase text-orange-950 tracking-wider">
-                Yêu cầu đề bài đoạn văn (3.0 Điểm):
+                Yêu cầu đề bài viết luận (Dạng 4 - 30.0 Điểm):
               </span>
               <p className="text-xs font-bold text-orange-900 leading-relaxed">
                 {exam.essayPrompt.prompt}
@@ -140,12 +140,12 @@ export const EssayGradingModal: React.FC<EssayGradingModalProps> = ({
 
               <div className="p-4 bg-white rounded-xl border border-slate-200 text-xs font-serif leading-relaxed text-slate-800 whitespace-pre-line max-h-72 overflow-y-auto">
                 {submission.answers.essayText || (
-                  <span className="text-slate-400 italic">Thí sinh không nhập nội dung bài viết đoạn văn.</span>
+                  <span className="text-slate-400 italic">Thí sinh không nhập nội dung bài viết luận.</span>
                 )}
               </div>
             </div>
 
-            {/* Reading Context Passage Accordion / Snippet */}
+            {/* Reading Context Passage */}
             <details className="p-3.5 bg-blue-50/50 border border-blue-200 rounded-2xl text-xs space-y-2 group">
               <summary className="font-bold text-[#1E3A8A] cursor-pointer flex items-center justify-between select-none">
                 <span>📖 Xem lại Ngữ liệu Đọc hiểu ({exam.readingPassage.title})</span>
@@ -162,23 +162,23 @@ export const EssayGradingModal: React.FC<EssayGradingModalProps> = ({
             {/* Live Score Counter Card */}
             <div className="p-4 bg-gradient-to-r from-blue-50 to-orange-50 border border-blue-200 rounded-2xl flex items-center justify-between">
               <div>
-                <span className="text-[10px] font-black uppercase text-slate-500">Điểm phần Đoạn văn:</span>
+                <span className="text-[10px] font-black uppercase text-slate-500">Điểm Viết Luận:</span>
                 <div className="text-2xl font-black text-[#EA580C]">
-                  {currentEssayTotal.toFixed(2)} <span className="text-xs text-slate-400">/ 3.0đ</span>
+                  {currentEssayTotal.toFixed(1)} <span className="text-xs text-slate-400">/ 30.0đ</span>
                 </div>
               </div>
               <div className="text-right">
-                <span className="text-[10px] font-black uppercase text-slate-500">Tổng điểm bài thi:</span>
+                <span className="text-[10px] font-black uppercase text-slate-500">Tổng điểm V-SAT:</span>
                 <div className="text-xl font-black text-[#1E3A8A]">
-                  {calculatedTotalScore.toFixed(2)} <span className="text-xs text-slate-400">/ 10.0đ</span>
+                  {calculatedTotalScore.toFixed(1)} <span className="text-xs text-slate-400">/ 150.0đ</span>
                 </div>
               </div>
             </div>
 
-            {/* Rubric Criteria Sliders / Inputs */}
+            {/* Rubric Criteria Inputs */}
             <div className="space-y-2.5">
               <span className="text-xs font-black uppercase text-slate-700 block">
-                Biểu điểm Rubric chấm đoạn văn:
+                Biểu điểm Rubric chấm bài viết luận:
               </span>
 
               <div className="space-y-2 max-h-56 overflow-y-auto pr-1">
@@ -191,12 +191,12 @@ export const EssayGradingModal: React.FC<EssayGradingModalProps> = ({
                         <div className="flex items-center gap-1">
                           <input
                             type="number"
-                            step="0.25"
+                            step="0.5"
                             min="0"
                             max={crit.maxScore}
                             value={score}
                             onChange={(e) => handleScoreChange(crit.id, parseFloat(e.target.value) || 0, crit.maxScore)}
-                            className="w-14 p-1 bg-white border border-slate-300 rounded-md text-xs font-bold text-center text-[#1E3A8A] focus:outline-hidden"
+                            className="w-16 p-1 bg-white border border-slate-300 rounded-md text-xs font-bold text-center text-[#1E3A8A] focus:outline-hidden"
                           />
                           <span className="text-[10px] text-slate-400">/{crit.maxScore}đ</span>
                         </div>
@@ -208,7 +208,7 @@ export const EssayGradingModal: React.FC<EssayGradingModalProps> = ({
               </div>
             </div>
 
-            {/* Teacher Feedback & Remarks Text Area */}
+            {/* Teacher Feedback */}
             <div className="space-y-2">
               <label className="block text-xs font-black uppercase text-slate-700 flex items-center gap-1.5">
                 <MessageSquare className="w-3.5 h-3.5 text-[#1E3A8A]" /> Lời nhận xét & phản hồi của Giáo viên:
@@ -219,7 +219,7 @@ export const EssayGradingModal: React.FC<EssayGradingModalProps> = ({
                 required
                 value={feedbackText}
                 onChange={(e) => setFeedbackText(e.target.value)}
-                placeholder="Nhập lời nhận xét chi tiết, khen ngợi ưu điểm và chỉ ra điểm cần khắc phục cho học sinh..."
+                placeholder="Nhập lời nhận xét chi tiết, chỉ ra ưu điểm và góp ý nâng cao kỹ năng viết cho học sinh..."
                 className="w-full p-3 bg-slate-50 border border-slate-200 rounded-xl text-xs font-semibold text-slate-800 focus:bg-white focus:border-[#1E3A8A] focus:outline-hidden"
               />
 
@@ -228,21 +228,21 @@ export const EssayGradingModal: React.FC<EssayGradingModalProps> = ({
                 <span className="text-slate-400 font-bold">Chèn nhanh:</span>
                 <button
                   type="button"
-                  onClick={() => handleAddQuickRemark('Hành văn mạch lạc, cảm xúc tốt.')}
+                  onClick={() => handleAddQuickRemark('Hành văn mạch lạc, lập luận sắc sảo.')}
                   className="px-2 py-0.5 bg-slate-100 hover:bg-blue-100 text-slate-700 rounded-md cursor-pointer"
                 >
-                  + Hành văn mạch lạc
+                  + Lập luận sắc sảo
                 </button>
                 <button
                   type="button"
-                  onClick={() => handleAddQuickRemark('Dẫn chứng phong phú, có chiều sâu.')}
+                  onClick={() => handleAddQuickRemark('Dẫn chứng thực tế sâu sắc.')}
                   className="px-2 py-0.5 bg-slate-100 hover:bg-blue-100 text-slate-700 rounded-md cursor-pointer"
                 >
                   + Dẫn chứng hay
                 </button>
                 <button
                   type="button"
-                  onClick={() => handleAddQuickRemark('Cần chú ý dung lượng 200 chữ.')}
+                  onClick={() => handleAddQuickRemark('Cần chú ý dung lượng chuẩn.')}
                   className="px-2 py-0.5 bg-slate-100 hover:bg-orange-100 text-slate-700 rounded-md cursor-pointer"
                 >
                   + Lưu ý dung lượng
@@ -268,7 +268,7 @@ export const EssayGradingModal: React.FC<EssayGradingModalProps> = ({
             className="px-6 py-2.5 bg-[#1E3A8A] hover:bg-[#1E40AF] text-white rounded-xl text-xs font-black shadow-md transition-all flex items-center gap-2 cursor-pointer hover:scale-[1.02] active:scale-95"
           >
             <CheckCircle2 className="w-4 h-4 text-emerald-300" />
-            <span>Lưu & Công Bố Điểm Đoạn Văn ({currentEssayTotal.toFixed(2)}/3.0đ)</span>
+            <span>Lưu & Công Bố Điểm Viết Luận ({currentEssayTotal.toFixed(1)}/30.0đ)</span>
           </button>
         </div>
       </div>

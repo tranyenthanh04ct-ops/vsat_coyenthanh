@@ -2,19 +2,19 @@ import { Exam } from '../types/vsat';
 
 export const INITIAL_EXAMS: Exam[] = [
   {
-    id: 'exam_van_01',
-    code: 'VAN-DH-2026-01',
-    title: 'Đề Khảo Sát Đọc Hiểu & Viết Đoạn Văn: Lòng Thấu Cảm & Tình Yêu Quê Hương',
+    id: 'exam_vsat_van_01',
+    code: 'VSAT-VAN-2026-01',
+    title: 'Đề Thi Đánh Giá Năng Lực V-SAT Môn Ngữ Văn: Thấu Cảm Cuộc Sống & Tình Yêu Quê Hương',
     subject: 'Ngữ văn',
-    description: 'Đề khảo sát năng lực Đọc hiểu ngữ liệu văn học và Viết đoạn văn nghị luận 200 chữ do ThS. Nguyễn Thị Thu Hà biên soạn.',
+    description: 'Đề thi chuẩn hóa định dạng V-SAT 150 điểm gồm 04 dạng câu hỏi: Đúng/Sai (54đ), Ghép hợp (30đ), MCQs nhóm (36đ) và Viết luận (30đ).',
     durationMinutes: 60,
-    totalPoints: 10.0,
-    mcqPoints: 7.0, // 7 câu trắc nghiệm, mỗi câu 1.0 điểm
-    essayPoints: 3.0, // 1 đoạn văn nghị luận 3.0 điểm
+    totalPoints: 150.0,
+    mcqPoints: 120.0, // 54đ + 30đ + 36đ
+    essayPoints: 30.0, // 30đ
     createdBy: 'ThS. Nguyễn Thị Thu Hà',
     teacherCode: 'GV-VAN-042',
     createdAt: '2026-08-15 08:30',
-    updatedAt: '2026-08-18 10:00',
+    updatedAt: '2026-08-19 08:00',
     status: 'PUBLISHED',
 
     // Ngữ liệu Đọc hiểu chính
@@ -39,399 +39,401 @@ Biết cho đi mà không màng đền đáp
 Đất nước này sẽ mãi mãi bình yên.`
     },
 
-    // 7 Câu hỏi trắc nghiệm Đọc hiểu & Tiếng Việt (Tổng 7.0 điểm)
+    // Danh sách câu hỏi 4 dạng
     questions: [
+      // ==========================================
+      // DẠNG 1: CÂU TRẮC NGHIỆM ĐÚNG / SAI (Mỗi câu gồm 4 tiểu mục a, b, c, d - Tối đa 6.0 điểm/câu)
+      // ==========================================
       {
-        id: 'q1',
+        id: 'q_tf_1',
         questionNumber: 1,
-        stem: 'Thể thơ của đoạn trích trên là thể thơ nào?',
-        options: [
-          { id: 'A', text: 'Thể thơ tự do' },
-          { id: 'B', text: 'Thể thơ bảy chữ' },
-          { id: 'C', text: 'Thể thơ tám chữ' },
-          { id: 'D', text: 'Thể thơ lục bát' }
+        type: 'TRUE_FALSE',
+        stem: 'Dựa vào đoạn trích "Lời của cây và đất", hãy xác định tính Đúng/Sai của các nhận định dưới đây:',
+        points: 6.0,
+        trueFalseItems: [
+          {
+            id: 'a',
+            statement: 'Đoạn trích được sáng tác theo thể thơ tự do với nhịp điệu và số tiếng trong các dòng linh hoạt.',
+            correctValue: true,
+            explanation: 'Số tiếng trong mỗi dòng thơ không gò bó (8, 9, 10 tiếng), nhịp điệu phóng khoáng.',
+            appliedTheory: '📖 Lý thuyết vận dụng: Thể thơ tự do không quy định số câu, số chữ và niêm luật cố định.',
+            praiseMessage: '🎉 Chính xác! Bạn nhận diện rất đúng thể thơ tự do.'
+          },
+          {
+            id: 'b',
+            statement: 'Phương thức biểu đạt chính xuyên suốt cả đoạn trích là phương thức Thuyết minh.',
+            correctValue: false,
+            explanation: 'Phương thức biểu đạt chính là Biểu cảm (bộc lộ cảm xúc, suy tư), kết hợp với Nghị luận và Miêu tả.',
+            appliedTheory: '📖 Lý thuyết vận dụng: Phương thức biểu cảm tập trung bộc lộ rung động, cảm xúc và thông điệp nhân văn.',
+            praiseMessage: '✨ Rất chuẩn! Đoạn trích thuộc phương thức Biểu cảm chứ không phải Thuyết minh.'
+          },
+          {
+            id: 'c',
+            statement: 'Hình ảnh "rễ âm thầm luồn sâu vào lòng sỏi" biểu trưng cho ý chí bền bỉ và nỗ lực vượt gian khó.',
+            correctValue: true,
+            explanation: 'Hình ảnh rễ cây luồn vào sỏi đá thể hiện sức sống tiềm tàng, kiên cường để nuôi dưỡng sự sống.',
+            appliedTheory: '📖 Lý thuyết vận dụng: Hình ảnh biểu tượng gợi mở tầng ý nghĩa sâu xa ngoài nghĩa thực.',
+            praiseMessage: '🌟 Xuất sắc! Bạn phân tích tầng nghĩa biểu tượng rất sâu sắc.'
+          },
+          {
+            id: 'd',
+            statement: 'Tác giả phê phán mối quan hệ đối đầu, tranh giành tài nguyên giữa cây và đất.',
+            correctValue: false,
+            explanation: 'Tác giả ca ngợi mối quan hệ cộng sinh, gắn bó thủy chung ("cùng sống trong một vòng hơi thở").',
+            appliedTheory: '📖 Lý thuyết vận dụng: Cần nắm bắt mạch cảm xúc chủ đạo và thái độ trân trọng của tác giả.',
+            praiseMessage: '👏 Chính xác! Mối quan hệ giữa cây và đất là hài hòa, sẻ chia chứ không hề đối đầu.'
+          }
         ],
-        correctOption: 'A',
-        explanation: 'Đoạn trích có số tiếng trong mỗi dòng không cố định (dòng 8 tiếng, dòng 9 tiếng, dòng 10 tiếng), nhịp điệu linh hoạt, không bị gò bó bởi niêm luật chặt chẽ, do đó thuộc thể thơ tự do.',
-        appliedTheory: '📖 Lý thuyết vận dụng: Thể thơ tự do là thể thơ không bị ràng buộc bởi số câu, số chữ trong dòng và quy tắc gieo vần, ngắt nhịp cố định; giúp người viết bộc lộ cảm xúc một cách tự nhiên, chân thực và phóng khoáng nhất.',
-        praiseMessage: '🎉 Xuất sắc! Bạn đã nhận diện rất chính xác đặc điểm hình thức của thể thơ tự do.',
-        points: 1.0
+        explanation: 'Đoạn trích sử dụng thể thơ tự do, phương thức biểu cảm ngợi ca sự gắn bó hài hòa, kiên cường của thiên nhiên.',
+        appliedTheory: '📖 Lý thuyết vận dụng Dạng Đúng/Sai: Đọc kỹ từng mệnh đề, đối chiếu trực tiếp với chi tiết trong ngữ liệu và kiến thức thể loại.',
+        praiseMessage: '🏆 Chúc mừng bạn đã hoàn thành xuất sắc câu trắc nghiệm Đúng/Sai!'
       },
       {
-        id: 'q2',
+        id: 'q_tf_2',
         questionNumber: 2,
-        stem: 'Phương thức biểu đạt chính được tác giả sử dụng trong văn bản là gì?',
-        options: [
-          { id: 'A', text: 'Phương thức Thuyết minh' },
-          { id: 'B', text: 'Phương thức Biểu cảm' },
-          { id: 'C', text: 'Phương thức Nghị luận' },
-          { id: 'D', text: 'Phương thức Tự sự' }
+        type: 'TRUE_FALSE',
+        stem: 'Xét về đặc điểm nghệ thuật và biện pháp tu từ trong khổ 2 và khổ 3, hãy chọn Đúng hoặc Sai cho mỗi nhận định:',
+        points: 6.0,
+        trueFalseItems: [
+          {
+            id: 'a',
+            statement: 'Hai câu "Cây chẳng hỏi vì sao đất lặng im / Đất chẳng trách cây lấy đi màu mỡ" sử dụng đồng thời biện pháp Nhân hóa và Phép đối.',
+            correctValue: true,
+            explanation: 'Tác giả gán hành động "chẳng hỏi", "chẳng trách" cho cây và đất (Nhân hóa), tạo thế sóng đôi cân xứng (Phép đối).',
+            appliedTheory: '📖 Lý thuyết vận dụng: Nhân hóa đem lại thuộc tính người cho sự vật; Phép đối tạo nhịp điệu cân đối.',
+            praiseMessage: '🎉 Rất tốt! Bạn phân tích phối hợp tu từ rất chính xác.'
+          },
+          {
+            id: 'b',
+            statement: 'Biện pháp Điệp từ "Đất nước" được lặp lại liên tiếp 5 lần trong khổ thơ cuối.',
+            correctValue: false,
+            explanation: 'Từ "Đất nước" chỉ xuất hiện duy nhất 1 lần ở dòng thơ cuối cùng.',
+            appliedTheory: '📖 Lý thuyết vận dụng: Kiểm tra số lần xuất hiện thực tế của từ ngữ trong ngữ liệu đọc hiểu.',
+            praiseMessage: '✨ Rất tỉnh táo! Từ ngữ không hề bị lặp lại 5 lần như nhận định.'
+          },
+          {
+            id: 'c',
+            statement: 'Cụm từ "bài ca của sự thấu cảm" là một ẩn dụ chuyển đổi cảm giác thể hiện sự đồng điệu tâm hồn.',
+            correctValue: true,
+            explanation: 'Sự thấu cảm (tình cảm trừu tượng) được cụ thể hóa thành "bài ca" lắng nghe được.',
+            appliedTheory: '📖 Lý thuyết vận dụng: Ẩn dụ chuyển đổi cảm giác chuyển hóa trải nghiệm từ giác quan này sang giác quan khác.',
+            praiseMessage: '🌟 Tuyệt vời! Bạn nắm vững bản chất của biện pháp Ẩn dụ.'
+          },
+          {
+            id: 'd',
+            statement: 'Thông điệp cốt lõi của khổ 3 là kêu gọi con người sống vị tha, biết cho đi để giữ gìn hòa bình và hạnh phúc.',
+            correctValue: true,
+            explanation: '"Biết cho đi mà không màng đền đáp / Đất nước này sẽ mãi mãi bình yên".',
+            appliedTheory: '📖 Lý thuyết vận dụng: Xác định thông điệp nhân văn đúc kết ở phần kết tác phẩm.',
+            praiseMessage: '👏 Chính xác! Đây chính là tư tưởng chủ đạo của tác phẩm.'
+          }
         ],
-        correctOption: 'B',
-        explanation: 'Văn bản mượn hình tượng thiên nhiên cây và đất để trực tiếp và gián tiếp bộc lộ tình cảm, suy ngẫm sâu sắc về lòng thấu cảm và sự cho đi, nên phương thức biểu đạt chính là Biểu cảm.',
-        appliedTheory: '📖 Lý thuyết vận dụng: Phương thức biểu cảm bộc lộ tình cảm, cảm xúc, rung động của người viết trước thế giới xung quanh qua hệ thống từ ngữ giàu hình ảnh và sắc thái cảm xúc.',
-        praiseMessage: '✨ Rất tốt! Bạn nắm rất vững kiến thức về các phương thức biểu đạt trong văn học.',
-        points: 1.0
+        explanation: 'Khổ thơ vận dụng linh hoạt nhân hóa, phép đối và ẩn dụ để khơi gợi thông điệp sống đẹp.',
+        appliedTheory: '📖 Lý thuyết vận dụng: Biện pháp tu từ làm tăng sức biểu cảm và chiều sâu tư tưởng.',
+        praiseMessage: '🎉 Tuyệt vời! Bạn đạt điểm tối đa ở câu trắc nghiệm Đúng/Sai thứ 2.'
       },
+
+      // ==========================================
+      // DẠNG 2: CÂU TRẮC NGHIỆM ĐỐI CHIẾU CẶP ĐÔI (GHÉP HỢP) (4 tiểu mục nối - Tối đa 6.0 điểm/câu, mỗi mục 1.5đ)
+      // ==========================================
       {
-        id: 'q3',
+        id: 'q_match_1',
         questionNumber: 3,
-        stem: 'Biện pháp tu từ nổi bật nhất trong hai câu: "Cây chẳng hỏi vì sao đất lặng im / Đất chẳng trách cây lấy đi màu mỡ" là gì?',
-        options: [
-          { id: 'A', text: 'Nhân hóa và Phép đối' },
-          { id: 'B', text: 'So sánh và Nói quá' },
-          { id: 'C', text: 'Hoán dụ và Ẩn dụ chuyển đổi cảm giác' },
-          { id: 'D', text: 'Chơi chữ và Điệp phụ âm đầu' }
+        type: 'MATCHING',
+        stem: 'Hãy ghép mỗi hình ảnh thơ ở Cột I (bên trái) với ý nghĩa nghệ thuật và thông điệp tương ứng ở Cột II (bên phải):',
+        points: 6.0,
+        leftColumn: [
+          { id: '1', text: 'Hạt mầm cựa mình trong bóng tối' },
+          { id: '2', text: 'Rễ luồn sâu vào lòng sỏi' },
+          { id: '3', text: 'Cùng sống trong một vòng hơi thở' },
+          { id: '4', text: 'Vị ngọt của mùa hoa' }
         ],
-        correctOption: 'A',
-        explanation: 'Tác giả gán cho "cây" và "đất" những hành động, cảm xúc của con người ("chẳng hỏi", "chẳng trách") - đây là Nhân hóa; đồng thời đặt hai vế "cây" - "đất" tương xứng, hài hòa tạo nên Phép đối tinh tế.',
-        appliedTheory: '📖 Lý thuyết vận dụng: Biện pháp Nhân hóa gán thuộc tính, tâm tư, hành động của con người cho sự vật vô tri, làm cho sự vật trở nên sống động, có hồn và gần gũi. Phép Đối tạo sự cân xứng, nhịp nhàng cho câu thơ.',
-        praiseMessage: '🌟 Tuyệt vời! Bạn phân tích cấu trúc tu từ đa tầng vô cùng nhạy bén.',
-        points: 1.0
+        rightColumn: [
+          { id: 'A', text: 'Sự cộng sinh, gắn kết hòa hợp, thủy chung và sẻ chia bền chặt' },
+          { id: 'B', text: 'Sự khởi đầu của khát vọng sống và sức mạnh vươn lên từ bóng tối gian khó' },
+          { id: 'C', text: 'Thành quả ngọt ngào, giá trị cống hiến cho đời sau bao thầm lặng nỗ lực' },
+          { id: 'D', text: 'Sức chịu đựng dẻo dai, kiên trì bám trụ để tích lũy dưỡng chất' },
+          { id: 'E', text: 'Sự tàn phai, lụi tàn tất yếu theo quy luật thời gian của thiên nhiên' }
+        ],
+        correctPairs: {
+          '1': 'B',
+          '2': 'D',
+          '3': 'A',
+          '4': 'C'
+        },
+        explanation: 'Khởi đầu = hạt mầm cựa mình (B); Bền bỉ vượt gian khó = rễ luồn sỏi (D); Hòa hợp gắn bó = vòng hơi thở (A); Kết quả cống hiến = vị ngọt mùa hoa (C).',
+        appliedTheory: '📖 Lý thuyết vận dụng Dạng Ghép Hợp: Đọc toàn bộ các lựa chọn ở cột phải trước, sau đó tìm từ khóa logic tương ứng với từng mệnh đề ở cột trái.',
+        praiseMessage: '🎉 Hoàn hảo! Bạn đã ghép đúng toàn bộ 4 cặp hình ảnh với ý nghĩa biểu tượng.'
       },
       {
-        id: 'q4',
+        id: 'q_match_2',
         questionNumber: 4,
-        stem: 'Hình ảnh "rễ âm thầm luồn sâu vào lòng sỏi" trong khổ 1 gợi lên ý nghĩa biểu tượng gì?',
-        options: [
-          { id: 'A', text: 'Sự khô cằn và cạn kiệt nguồn sống của thiên nhiên' },
-          { id: 'B', text: 'Ý chí kiên cường, sự nỗ lực vượt qua gian khó trong thầm lặng để vươn tới sự sống' },
-          { id: 'C', text: 'Nỗi bất lực của cái cây trước hoàn cảnh sống khắc nghiệt' },
-          { id: 'D', text: 'Sự trốn tránh của sinh linh nhỏ bé trước thế giới bao la' }
+        type: 'MATCHING',
+        stem: 'Hãy ghép mỗi thuật ngữ / khái niệm Tiếng Việt ở Cột I với ví dụ minh họa hoặc định nghĩa tương ứng ở Cột II:',
+        points: 6.0,
+        leftColumn: [
+          { id: '1', text: 'Phép Nhân hóa' },
+          { id: '2', text: 'Phép Đối' },
+          { id: '3', text: 'Ẩn dụ' },
+          { id: '4', text: 'Từ ngữ mang sắc thái biểu cảm cao' }
         ],
-        correctOption: 'B',
-        explanation: '"Luồn sâu vào lòng sỏi" là hành động kiên trì đối mặt với nghịch cảnh (sỏi đá khô cằn), "âm thầm" thể hiện đức tính nhẫn nại, không phô trương, từ đó ươm mầm cho những chiếc lá non tơ xanh biếc.',
-        appliedTheory: '📖 Lý thuyết vận dụng: Giải mã hình ảnh biểu tượng trong thơ ca đòi hỏi kết hợp giữa nghĩa đen (hiện thực sinh học) và nghĩa hàm ẩn (phẩm chất, ý chí con người trong cuộc sống).',
-        praiseMessage: '💡 Quá xuất sắc! Cảm thụ văn học và tư duy liên tưởng của bạn rất sâu sắc.',
-        points: 1.0
+        rightColumn: [
+          { id: 'A', text: 'Đất bỗng thấy mình xanh; Cây chẳng hỏi vì sao đất lặng im' },
+          { id: 'B', text: 'Lặng lẽ, non tơ, cựa mình, thấu cảm' },
+          { id: 'C', text: 'Cây chẳng hỏi... / Đất chẳng trách...' },
+          { id: 'D', text: 'Bài ca của sự thấu cảm; Vị ngọt của mùa hoa' },
+          { id: 'E', text: 'Phương thức thuyết minh khoa học thuần túy không cảm xúc' }
+        ],
+        correctPairs: {
+          '1': 'A',
+          '2': 'C',
+          '3': 'D',
+          '4': 'B'
+        },
+        explanation: 'Nhân hóa (A), Phép đối sóng đôi (C), Ẩn dụ ý niệm (D), Từ gợi cảm (B).',
+        appliedTheory: '📖 Lý thuyết vận dụng: Phân biệt rõ các thao tác tu từ ngữ nghĩa và tu từ cấu trúc cú pháp.',
+        praiseMessage: '🌟 Rất xuất sắc! Kiến thức Tiếng Việt của bạn rất vững vàng.'
       },
+
+      // ==========================================
+      // DẠNG 3: CÂU TRẮC NGHIỆM 04 LỰA CHỌN (MCQS DẠNG NHÓM) (Mỗi câu trả lời đúng được 6.0 điểm)
+      // ==========================================
       {
-        id: 'q5',
+        id: 'q_mcq_1',
         questionNumber: 5,
-        stem: 'Từ "màu mỡ" trong câu "Đất chẳng trách cây lấy đi màu mỡ" thuộc loại từ nào xét về mặt cấu tạo?',
+        type: 'MCQ_GROUP',
+        groupContext: 'Dựa trên mạch cảm xúc và tư tưởng toàn bài "Lời của cây và đất":',
+        stem: 'Từ ngữ nào thể hiện rõ nhất thái độ và cách cống hiến của cây và đất đối với cuộc đời?',
+        points: 6.0,
         options: [
-          { id: 'A', text: 'Từ đơn' },
-          { id: 'B', text: 'Từ ghép chính phụ' },
-          { id: 'C', text: 'Từ láy' },
-          { id: 'D', text: 'Từ ghép đẳng lập' }
-        ],
-        correctOption: 'C',
-        explanation: '"Màu mỡ" là từ láy (láy phụ âm đầu "m"), gợi sự phì nhiêu, tươi tốt, trù phú đầy dưỡng chất của đất mẹ.',
-        appliedTheory: '📖 Lý thuyết vận dụng: Từ láy là từ phức gồm hai hay nhiều tiếng kết hợp với nhau dựa trên sự hòa phối ngữ âm (láy âm đầu, láy vần hoặc láy toàn bộ) để tăng sức gợi hình, gợi cảm.',
-        praiseMessage: '👏 Chính xác! Bạn vận dụng kiến thức Tiếng Việt về cấu tạo từ rất vững chắc.',
-        points: 1.0
-      },
-      {
-        id: 'q6',
-        questionNumber: 6,
-        stem: 'Hai câu thơ: "Chúng cùng sống trong một vòng hơi thở / Lặng lẽ dâng đời vị ngọt của mùa hoa" thể hiện mối quan hệ gì giữa cây và đất?',
-        options: [
-          { id: 'A', text: 'Mối quan hệ cạnh tranh sinh tồn gay gắt' },
-          { id: 'B', text: 'Mối quan hệ cộng sinh hài hòa, thấu hiểu và cùng nhau tạo nên giá trị tốt đẹp cho cuộc đời' },
-          { id: 'C', text: 'Sự phụ thuộc hoàn toàn một chiều của cây vào đất' },
-          { id: 'D', text: 'Sự thờ ơ, lãnh đạm giữa các yếu tố tự nhiên' }
+          { id: 'A', text: 'Ồn ào, phô trương' },
+          { id: 'B', text: 'Lặng lẽ, không màng đền đáp' },
+          { id: 'C', text: 'Tranh giành, toan tính' },
+          { id: 'D', text: 'Do dự, e ngại' }
         ],
         correctOption: 'B',
-        explanation: '"Cùng sống trong một vòng hơi thở" biểu thị sự hòa hợp mật thiết, "lặng lẽ dâng đời vị ngọt" là kết quả tuyệt đẹp khi cả hai cùng chung sức tạo nên hương thơm quả ngọt cho đời.',
-        appliedTheory: '📖 Lý thuyết vận dụng: Phân tích nội dung và tư tưởng chủ đề của câu thơ cần bám sát mối quan hệ giữa các chủ thể trữ tình và hành động hướng thượng vì cộng đồng.',
-        praiseMessage: '💎 Tuyệt vời! Bạn đã thấu suốt thông điệp nhân văn mà tác giả gửi gắm.',
-        points: 1.0
+        explanation: 'Hai câu thơ: "Lặng lẽ dâng đời vị ngọt của mùa hoa / Biết cho đi mà không màng đền đáp" khẳng định lối sống cống hiến âm thầm, vị tha.',
+        appliedTheory: '📖 Lý thuyết vận dụng: Phân tích từ ngữ then chốt thể hiện phẩm chất và thái độ sống của chủ thể.',
+        praiseMessage: '🎉 Chính xác! Lối sống cống hiến thầm lặng là vẻ đẹp xuyên suốt bài thơ.'
       },
       {
-        id: 'q7',
-        questionNumber: 7,
-        stem: 'Thông điệp sâu sắc nhất mà tác giả muốn nhắn nhủ đến con người qua khổ thơ cuối là gì?',
+        id: 'q_mcq_2',
+        questionNumber: 6,
+        type: 'MCQ_GROUP',
+        groupContext: 'Dựa trên mạch cảm xúc và tư tưởng toàn bài "Lời của cây và đất":',
+        stem: 'Mối liên hệ giữa việc "lắng nghe cỏ cây" và "Đất nước này sẽ mãi mãi bình yên" mang ý nghĩa triết lý gì?',
+        points: 6.0,
         options: [
-          { id: 'A', text: 'Phải khai thác tối đa nguồn tài nguyên cây cối và đất đai' },
-          { id: 'B', text: 'Nên sống cách biệt với xã hội để tìm về với cỏ cây tĩnh lặng' },
-          { id: 'C', text: 'Hãy học cách lắng nghe, thấu cảm và cống hiến không vụ lợi để xây dựng một cuộc sống bình yên, nhân ái' },
-          { id: 'D', text: 'Chỉ cần quan tâm đến hạnh phúc của bản thân mình' }
+          { id: 'A', text: 'Khuyên con người chỉ nên sống ẩn dật, xa rời xã hội loài người' },
+          { id: 'B', text: 'Khẳng định khi con người biết thấu cảm, yêu thương và sẻ chia vô tư như thiên nhiên thì xã hội sẽ hòa bình, nhân ái' },
+          { id: 'C', text: 'Nhấn mạnh tầm quan trọng của việc khai thác tối đa tài nguyên đất đai' },
+          { id: 'D', text: 'Cho rằng cây cỏ có sức mạnh phép thuật cứu rỗi loài người' }
         ],
-        correctOption: 'C',
-        explanation: 'Khổ thơ cuối đúc kết bài học: "biết lắng nghe", "sự thấu cảm", "biết cho đi mà không màng đền đáp" để đất nước mãi bình yên - đó chính là lối sống sẻ chia, vị tha và giàu lòng trắc ẩn.',
-        appliedTheory: '📖 Lý thuyết vận dụng: Khái quát thông điệp/bài học nhân sinh từ tác phẩm văn học là bước nâng cao năng lực đọc hiểu, chuyển hóa nhận thức thẩm mỹ thành hành động thực tiễn tích cực.',
-        praiseMessage: '🌈 Hoàn hảo! Bạn đạt điểm tối đa ở phần câu hỏi tư tưởng đọc hiểu!',
-        points: 1.0
+        correctOption: 'B',
+        explanation: 'Hình tượng thiên nhiên là bài học nhân sinh sâu sắc: khi mỗi cá nhân biết thấu cảm và cống hiến vì cộng đồng, đất nước sẽ thái bình, thịnh vượng.',
+        appliedTheory: '📖 Lý thuyết vận dụng: Khái quát ý nghĩa biểu tượng từ tự nhiên sang quy luật xã hội và đạo đức con người.',
+        praiseMessage: '🌟 Tuyệt vời! Bạn có tư duy khái quát triết lý nhân sinh vô cùng sâu sắc.'
       }
     ],
 
-    // Phần II: Viết đoạn văn nghị luận (3.0 điểm - Giáo viên chấm sau)
+    // ==========================================
+    // DẠNG 4: VIẾT LUẬN MÔN NGỮ VĂN (30 Điểm / 150 Điểm Chuẩn V-SAT)
+    // ==========================================
     essayPrompt: {
-      id: 'essay_q1',
-      questionNumber: 8,
-      prompt: 'Từ nội dung đoạn trích ở phần Đọc hiểu, anh/chị hãy viết một đoạn văn (khoảng 200 chữ) trình bày suy nghĩ về ý nghĩa của sự thấu cảm trong cuộc sống của mỗi con người.',
-      maxScore: 3.0,
-      minWords: 150,
-      maxWords: 250,
+      id: 'essay_vsat_01',
+      questionNumber: 7,
+      prompt: 'Từ nội dung đoạn trích ở phần Đọc hiểu, anh/chị hãy viết một bài văn/đoạn văn nghị luận (khoảng 200 - 300 chữ) trình bày suy nghĩ về ý nghĩa của lối sống cống hiến thầm lặng và lòng thấu cảm của thế hệ trẻ trong xã hội hiện đại.',
+      maxScore: 30.0,
+      minWords: 180,
+      maxWords: 350,
+      sampleGuide: '1. Mở bài/Mở đoạn: Nêu vấn đề về lối sống cống hiến thầm lặng và lòng thấu cảm (5.0đ);\n2. Thân bài/Thân đoạn: Giải thích thế nào là cống hiến thầm lặng, phân tích dẫn chứng thực tế, bàn luận phản biện về lối sống thực dụng (12.5đ);\n3. Kết bài/Kết đoạn: Rút ra bài học hành động thiết thực cho bản thân (5.0đ);\n4. Chính tả, ngữ pháp, phong cách diễn đạt sáng tạo (7.5đ).',
       rubric: [
         {
-          id: 'crit_1',
-          criteriaName: 'Đảm bảo cấu trúc đoạn văn 200 chữ',
-          maxScore: 0.5,
-          description: 'Có đủ mở đoạn, thân đoạn, kết đoạn; diễn đạt thành một đoạn văn hoàn chỉnh không xuống dòng tùy tiện.'
+          id: 'c1',
+          criteriaName: 'Đảm bảo cấu trúc bài/đoạn văn nghị luận',
+          maxScore: 5.0,
+          description: 'Bố cục rõ ràng, mở đoạn/thân đoạn/kết đoạn mạch lạc, chuyển ý mượt mà.'
         },
         {
-          id: 'crit_2',
-          criteriaName: 'Xác định đúng vấn đề nghị luận',
-          maxScore: 0.5,
-          description: 'Nêu bật được: Ý nghĩa và giá trị của sự thấu cảm đối với bản thân và xã hội.'
+          id: 'c2',
+          criteriaName: 'Xác định đúng vấn đề nghị luận trọng tâm',
+          maxScore: 5.0,
+          description: 'Bám sát chủ đề về lối sống cống hiến thầm lặng và lòng thấu cảm của người trẻ.'
         },
         {
-          id: 'crit_3',
-          criteriaName: 'Triển khai vấn đề nghị luận hợp lý & dẫn chứng thuyết phục',
-          maxScore: 1.25,
-          description: 'Giải thích thấu cảm là gì; phân tích lợi ích (gắn kết tình người, xoa dịu nỗi đau, đẩy lùi ích kỷ); có dẫn chứng thực tế sinh động; rút ra bài học hành động.'
+          id: 'c3',
+          criteriaName: 'Triển khai hệ thống luận điểm, lí lẽ & dẫn chứng',
+          maxScore: 12.5,
+          description: 'Lí lẽ sâu sắc, dẫn chứng người thật việc thật sinh động, có chiều sâu phản biện.'
         },
         {
-          id: 'crit_4',
-          criteriaName: 'Chính tả, dùng từ, ngữ pháp & Sáng tạo',
-          maxScore: 0.75,
-          description: 'Đảm bảo chuẩn chính tả Tiếng Việt; câu văn giàu hình ảnh, có liên hệ bản thân chân thành, sâu sắc.'
+          id: 'c4',
+          criteriaName: 'Chính tả, dùng từ, ngữ pháp & Diễn đạt sáng tạo',
+          maxScore: 7.5,
+          description: 'Không mắc lỗi chính tả, câu văn giàu hình ảnh, giọng văn truyền cảm hứng.'
         }
-      ],
-      sampleGuide: `* Hướng dẫn chấm tham khảo:
-1. Mở đoạn (0.5đ): Dẫn dắt và nêu vấn đề: Sự thấu cảm là sợi dây kết nối kỳ diệu giữa trái tim với trái tim.
-2. Thân đoạn (1.75đ):
-   - Giải thích: Thấu cảm là khả năng đặt mình vào hoàn cảnh, cảm xúc của người khác để lắng nghe, thấu hiểu và sẻ chia.
-   - Ý nghĩa:
-     + Với người đón nhận: Được ủi an, tiếp thêm niềm tin và nghị lực vượt qua giông bão.
-     + Với bản thân: Tâm hồn trở nên rộng mở, bớt định kiến, sống nhân hậu và hạnh phúc hơn.
-     + Với xã hội: Lan tỏa năng lượng tích cực, đẩy lùi vô cảm và sự ích kỷ, xây dựng cộng đồng văn minh, yêu thương.
-   - Dẫn chứng: Những hoạt động thiện nguyện thầm lặng, sự lắng nghe chân thành giữa cha mẹ và con cái...
-   - Phản biện/Mở rộng: Phê phán lối sống vô cảm, ích kỷ hoặc thấu cảm mù quáng không đúng lúc.
-3. Kết đoạn (0.75đ): Khẳng định lại giá trị của thấu cảm và liên hệ hành động thiết thực của bản thân học sinh.`
+      ]
     },
 
     passcodes: [
       {
         id: 'pc_01',
-        code: 'VAN-TC-9912',
-        createdAt: '2026-08-18 09:00',
-        isUsed: true,
-        usedByStudentName: 'Trần Quốc Tuấn',
-        usedAt: '2026-08-18 10:15',
-        note: 'Ca thi khảo sát Đợt 1'
+        code: 'VSAT-2026-CODE-8912',
+        createdAt: '2026-08-15 08:30',
+        isUsed: false,
+        note: 'Mật khẩu ca thi 1'
       },
       {
         id: 'pc_02',
-        code: 'VAN-TC-3388',
-        createdAt: '2026-08-18 09:00',
+        code: 'VSAT-2026-CODE-4401',
+        createdAt: '2026-08-15 08:30',
         isUsed: false,
-        note: 'Mã dự phòng ca 1'
-      },
-      {
-        id: 'pc_03',
-        code: 'VAN-TC-7744',
-        createdAt: '2026-08-18 09:00',
-        isUsed: false,
-        note: 'Mã dự phòng ca 2'
+        note: 'Mật khẩu ca thi 2'
       }
     ]
   },
-
   {
-    id: 'exam_van_02',
-    code: 'VAN-NL-2026-02',
-    title: 'Đề Đọc Hiểu & Viết Đoạn Văn: Bản Lĩnh Người Trẻ Trong Kỷ Nguyên Trí Tuệ Nhân Tạo (AI)',
+    id: 'exam_vsat_van_02',
+    code: 'VSAT-VAN-2026-02',
+    title: 'Đề Khảo Sát V-SAT: Bản Lĩnh Vượt Qua Nghịch Cảnh & Trí Tuệ Người Xưa',
     subject: 'Ngữ văn',
-    description: 'Đề thi rèn luyện kỹ năng đọc hiểu văn bản nghị luận xã hội và viết đoạn văn nghị luận thực tế do Thầy Trần Minh Đức biên soạn.',
-    durationMinutes: 45,
-    totalPoints: 10.0,
-    mcqPoints: 7.0, // 7 câu trắc nghiệm
-    essayPoints: 3.0, // 1 đoạn văn nghị luận
-    createdBy: 'Thầy Trần Minh Đức',
+    description: 'Đề thi trắc nghiệm đa dạng thức 150 điểm: Đo lường khả năng thẩm định văn bản nghị luận cổ điển và thực hành tư duy phản biện.',
+    durationMinutes: 60,
+    totalPoints: 150.0,
+    mcqPoints: 120.0,
+    essayPoints: 30.0,
+    createdBy: 'ThS. Lê Hoàng Nam',
     teacherCode: 'GV-VAN-108',
-    createdAt: '2026-08-16 14:00',
-    updatedAt: '2026-08-18 11:30',
+    createdAt: '2026-08-16 09:00',
+    updatedAt: '2026-08-18 14:30',
     status: 'PUBLISHED',
 
     readingPassage: {
-      title: 'Trích đoạn: "Người trẻ và tâm thế trước làn sóng công nghệ mới"',
-      author: 'Nguyễn Hoàng Giang',
-      source: 'Tạp chí Tia Sáng, số chuyên đề tháng 4/2026',
+      title: 'Trích đoạn: "Bàn về lòng tự trọng và tinh thần tự lập"',
+      author: 'Nguyễn Trãi',
+      source: 'Ức Trai Di Tập Khảo Luận',
       genre: 'Nghị luận xã hội',
-      content: `Trí tuệ nhân tạo (AI) đang tái định hình thế giới với tốc độ chưa từng có. Những cỗ máy có thể viết văn, vẽ tranh, giải toán và thậm chí lập trình thay thế con người. Đứng trước sự phát triển vũ bão ấy, không ít người trẻ rơi vào tâm lý hoang mang, lo sợ bị "đào thải" hoặc ngược lại, ỷ lại hoàn toàn vào các công cụ tự động.
+      content: `Kẻ trượng phu ở đời lấy sự tự lập làm gốc, lấy lòng tự trọng làm rường cột. Nước có thể cạn, đá có thể mòn, nhưng chí khí kiên định của người quân tử thì chẳng bao giờ dời đổi trước bão giông. 
 
-Tuy nhiên, có một điều máy móc không bao giờ sở hữu được: đó là trái tim biết rung cảm, lòng trắc ẩn, sự sáng tạo độc bản và lương tâm đạo đức. Máy móc có thể xử lý hàng triệu dòng dữ liệu trong một giây, nhưng chỉ con người mới biết rung động trước một nỗi đau và tìm cách cứu rỗi đồng loại.
-
-Bản lĩnh của người trẻ hôm nay không phải là tìm cách đối đầu hay trốn chạy công nghệ, mà là làm chủ công nghệ bằng nhân cách và tư duy phản biện. Hãy xem AI như chiếc kính viễn vọng giúp chúng ta nhìn xa hơn, chứ đừng biến nó thành chiếc gậy chống khiến đôi chân ta quên đi cách tự bước đi.`
+Kẻ dựa dẫm vào người khác thì như cây tầm gửi, gió bão ắt gãy lìa. Người tự đứng vững trên đôi chân của chính mình, dẫu gặp bước thăng trầm cũng tìm ra lối thoát. Trí tuệ mở ra từ gian khó, phẩm hạnh tôi luyện từ thử thách.`
     },
 
     questions: [
       {
-        id: 'q2_1',
+        id: 'q_tf_21',
         questionNumber: 1,
-        stem: 'Phương thức biểu đạt chính của đoạn trích trên là gì?',
-        options: [
-          { id: 'A', text: 'Phương thức Tự sự' },
-          { id: 'B', text: 'Phương thức Thuyết minh' },
-          { id: 'C', text: 'Phương thức Nghị luận' },
-          { id: 'D', text: 'Phương thức Hành chính - công vụ' }
+        type: 'TRUE_FALSE',
+        stem: 'Dựa vào đoạn trích văn bản nghị luận trên, hãy xác định tính Đúng hoặc Sai của các nhận định sau:',
+        points: 6.0,
+        trueFalseItems: [
+          {
+            id: 'a',
+            statement: 'Văn bản thuộc phong cách ngôn ngữ chính luận với lập luận chặt chẽ và từ ngữ chuẩn mực.',
+            correctValue: true,
+            explanation: 'Văn bản bàn về tư tưởng đạo đức, nhân cách con người với tính thuyết phục cao.',
+            appliedTheory: '📖 Lý thuyết vận dụng: Phong cách ngôn ngữ chính luận dùng lí lẽ sắc bén bàn về vấn đề xã hội, nhân sinh.',
+            praiseMessage: '🎉 Chính xác! Bạn nhận diện phong cách chính luận rất chuẩn.'
+          },
+          {
+            id: 'b',
+            statement: 'Hình ảnh "cây tầm gửi" được dùng để ca ngợi lối sống hòa nhập, nương tựa người khác.',
+            correctValue: false,
+            explanation: '"Cây tầm gửi" mang hàm ý phê phán lối sống ỷ lại, thiếu độc lập tự chủ.',
+            appliedTheory: '📖 Lý thuyết vận dụng: Đọc kỹ sắc thái biểu cảm của các hình ảnh so sánh ngầm.',
+            praiseMessage: '✨ Rất chuẩn! Cây tầm gửi biểu trưng cho sự thụ động, ỷ lại.'
+          },
+          {
+            id: 'c',
+            statement: 'Câu "Kẻ trượng phu ở đời lấy sự tự lập làm gốc" là luận điểm chủ đạo mở đầu văn bản.',
+            correctValue: true,
+            explanation: 'Đây là câu chủ đề nêu bật luận đề trung tâm của toàn đoạn trích.',
+            appliedTheory: '📖 Lý thuyết vận dụng: Luận điểm chính thường đặt ở đầu câu hoặc vị trí then chốt.',
+            praiseMessage: '🌟 Rất tốt! Bạn xác định luận điểm then chốt cực kỳ chính xác.'
+          },
+          {
+            id: 'd',
+            statement: 'Tác giả phủ nhận hoàn toàn vai trò của việc học hỏi tri thức từ người đi trước.',
+            correctValue: false,
+            explanation: 'Tác giả chỉ phê phán thói dựa dẫm, chứ không hề bài trừ việc học hỏi tri thức.',
+            appliedTheory: '📖 Lý thuyết vận dụng: Tránh suy diễn cực đoan vượt quá phạm vi văn bản.',
+            praiseMessage: '👏 Chính xác! Không suy diễn ngoài văn bản.'
+          }
         ],
-        correctOption: 'C',
-        explanation: 'Đoạn trích bàn luận, đánh giá và thuyết phục người đọc về thái độ, bản lĩnh đúng đắn của người trẻ trước sự phát triển của công nghệ AI thông qua hệ thống luận điểm, lí lẽ xác đáng; vì vậy phương thức chính là Nghị luận.',
-        appliedTheory: '📖 Lý thuyết vận dụng: Phương thức Nghị luận dùng lí lẽ, dẫn chứng và lập luận logic nhằm làm sáng tỏ một tư tưởng, quan điểm hoặc nhận định xã hội để thuyết phục người đọc, người nghe.',
-        praiseMessage: '🎉 Tuyệt vời! Bạn nhận diện phương thức biểu đạt nghị luận rất chuẩn xác.',
-        points: 1.0
+        explanation: 'Đoạn trích nghị luận nêu cao lòng tự lập, tự trọng và ý chí kiên định trước thử thách.',
+        appliedTheory: '📖 Lý thuyết vận dụng: Phân tích kết cấu luận điểm - luận cứ trong văn bản chính luận.',
+        praiseMessage: '🏆 Xuất sắc! Bạn làm đúng trọn vẹn câu Đúng/Sai.'
       },
       {
-        id: 'q2_2',
+        id: 'q_match_21',
         questionNumber: 2,
-        stem: 'Theo tác giả trong đoạn 2, điều gì máy móc KHÔNG BAO GIỜ sở hữu được so với con người?',
-        options: [
-          { id: 'A', text: 'Khả năng tính toán và lưu trữ hàng triệu dữ liệu' },
-          { id: 'B', text: 'Tốc độ xử lý thông tin nhanh chóng' },
-          { id: 'C', text: 'Trái tim biết rung cảm, lòng trắc ẩn, sự sáng tạo độc bản và lương tâm đạo đức' },
-          { id: 'D', text: 'Khả năng vẽ tranh và lập trình thuật toán' }
+        type: 'MATCHING',
+        stem: 'Hãy ghép mỗi cặp vế câu sóng đôi ở Cột I với bài học tư tưởng tương ứng ở Cột II:',
+        points: 6.0,
+        leftColumn: [
+          { id: '1', text: 'Lấy sự tự lập làm gốc' },
+          { id: '2', text: 'Lấy lòng tự trọng làm rường cột' },
+          { id: '3', text: 'Trí tuệ mở ra từ gian khó' },
+          { id: '4', text: 'Phẩm hạnh tôi luyện từ thử thách' }
         ],
-        correctOption: 'C',
-        explanation: 'Đoạn trích khẳng định rõ: "Tuy nhiên, có một điều máy móc không bao giờ sở hữu được: đó là trái tim biết rung cảm, lòng trắc ẩn, sự sáng tạo độc bản và lương tâm đạo đức."',
-        appliedTheory: '📖 Lý thuyết vận dụng: Câu hỏi đọc hiểu mức độ nhận biết đòi hỏi kĩ năng định vị thông tin trực tiếp trong ngữ liệu và đối chiếu chính xác với phương án trả lời.',
-        praiseMessage: '✨ Rất tốt! Bạn trích xuất thông tin từ văn bản rất chuẩn xác và cẩn thận.',
-        points: 1.0
+        rightColumn: [
+          { id: 'A', text: 'Khả năng chủ động kiến tạo cuộc sống, không ỷ lại' },
+          { id: 'B', text: 'Giữ gìn nhân phẩm, khí tiết thanh sạch trong mọi hoàn cảnh' },
+          { id: 'C', text: 'Nghịch cảnh là môi trường tôi rèn trí tuệ và sự sáng suốt' },
+          { id: 'D', text: 'Thử thách giúp hoàn thiện đạo đức và sự kiên cường' },
+          { id: 'E', text: 'Tránh xa mọi khó khăn để bảo vệ sự an toàn cá nhân' }
+        ],
+        correctPairs: {
+          '1': 'A',
+          '2': 'B',
+          '3': 'C',
+          '4': 'D'
+        },
+        explanation: 'Tự lập (A), Tự trọng (B), Gian khó mở trí tuệ (C), Thử thách luyện phẩm hạnh (D).',
+        appliedTheory: '📖 Lý thuyết vận dụng: Phép ghép hợp dựa trên tương quan ngữ nghĩa trực tiếp.',
+        praiseMessage: '🎉 Rất xuất sắc! Bạn ghép nối các luận điểm rất thông minh.'
       },
       {
-        id: 'q2_3',
+        id: 'q_mcq_21',
         questionNumber: 3,
-        stem: 'Thao tác lập luận chủ đạo được sử dụng trong đoạn 2 của văn bản là gì?',
+        type: 'MCQ_GROUP',
+        stem: 'Theo tác giả, điều gì giúp người có bản lĩnh "dẫu gặp bước thăng trầm cũng tìm ra lối thoát"?',
+        points: 6.0,
         options: [
-          { id: 'A', text: 'Thao tác Bác bỏ' },
-          { id: 'B', text: 'Thao tác So sánh' },
-          { id: 'C', text: 'Thao tác Phân tích' },
-          { id: 'D', text: 'Thao tác Chứng minh' }
+          { id: 'A', text: 'Sự trợ giúp vật chất từ bạn bè giàu có' },
+          { id: 'B', text: 'Việc tự đứng vững trên đôi chân của chính mình và ý chí kiên định' },
+          { id: 'C', text: 'Sự may mắn và thời vận ngẫu nhiên' },
+          { id: 'D', text: 'Việc tránh né mọi tranh đấu trong xã hội' }
         ],
         correctOption: 'B',
-        explanation: 'Tác giả đặt máy móc (xử lý dữ liệu) và con người (biết rung động, cứu rỗi) cạnh nhau để so sánh tương phản, làm nổi bật giá trị nhân bản độc nhất của con người.',
-        appliedTheory: '📖 Lý thuyết vận dụng: Thao tác So sánh đặt hai hoặc nhiều đối tượng cạnh nhau để chỉ ra điểm tương đồng hoặc tương phản, từ đó làm sáng rõ bản chất của đối tượng cần nghị luận.',
-        praiseMessage: '🌟 Xuất sắc! Nhận diện thao tác lập luận so sánh tương phản vô cùng chính xác!',
-        points: 1.0
-      },
-      {
-        id: 'q2_4',
-        questionNumber: 4,
-        stem: 'Trong câu: "Hãy xem AI như chiếc kính viễn vọng giúp chúng ta nhìn xa hơn, chứ đừng biến nó thành chiếc gậy chống...", tác giả đã sử dụng biện pháp tu từ nào?',
-        options: [
-          { id: 'A', text: 'So sánh và Ẩn dụ' },
-          { id: 'B', text: 'Đảo ngữ và Điệp từ' },
-          { id: 'C', text: 'Nói giảm nói tránh và Nhân hóa' },
-          { id: 'D', text: 'Liệt kê và Phép đối ngẫu' }
-        ],
-        correctOption: 'A',
-        explanation: 'Tác giả dùng từ "như" để so sánh AI với "chiếc kính viễn vọng", đồng thời ngầm ẩn dụ "chiếc gậy chống" cho sự phụ thuộc, thụ động và yếu ớt của con người khi ỷ lại vào công nghệ.',
-        appliedTheory: '📖 Lý thuyết vận dụng: Biện pháp So sánh đối chiếu hai sự vật có nét tương đồng (qua từ so sánh "như, là"). Ẩn dụ là phép so sánh ngầm mang tính liên tưởng hình tượng sâu sắc.',
-        praiseMessage: '💎 Đỉnh cao! Cảm nhận tu từ ẩn dụ kép của bạn rất sắc sảo!',
-        points: 1.0
-      },
-      {
-        id: 'q2_5',
-        questionNumber: 5,
-        stem: 'Ý nghĩa biểu đạt của hình ảnh "chiếc gậy chống khiến đôi chân ta quên đi cách tự bước đi" là gì?',
-        options: [
-          { id: 'A', text: 'Khuyên mọi người nên dùng gậy để đi bộ thể dục' },
-          { id: 'B', text: 'Cảnh báo về lối sống phụ thuộc, ỷ lại, thụ động làm xói mòn tư duy và năng lực độc lập tự chủ của con người' },
-          { id: 'C', text: 'Biểu thị sự hỗ trợ y tế đắc lực cho người già' },
-          { id: 'D', text: 'Ủng hộ việc thay thế toàn bộ đôi chân bằng máy móc' }
-        ],
-        correctOption: 'B',
-        explanation: '"Chiếc gậy chống" ẩn dụ cho sự ỷ lại quá mức vào AI, khiến năng lực tư duy, sáng tạo và tự lập ("đôi chân tự bước đi") bị thui chột và lãng quên.',
-        appliedTheory: '📖 Lý thuyết vận dụng: Đọc hiểu hàm nghĩa hình ảnh đòi hỏi kỹ năng liên hệ giữa ẩn dụ hình thể và hiện tượng tâm lý - xã hội trong đời sống hiện đại.',
-        praiseMessage: '👏 Tuyệt vời! Bạn phân tích nghĩa hàm ngôn của văn bản rất sâu sắc.',
-        points: 1.0
-      },
-      {
-        id: 'q2_6',
-        questionNumber: 6,
-        stem: 'Xét theo mục đích nói, câu: "Hãy xem AI như chiếc kính viễn vọng giúp chúng ta nhìn xa hơn..." thuộc kiểu câu nào?',
-        options: [
-          { id: 'A', text: 'Câu trần thuật' },
-          { id: 'B', text: 'Câu nghi vấn' },
-          { id: 'C', text: 'Câu cầu khiến' },
-          { id: 'D', text: 'Câu cảm thán' }
-        ],
-        correctOption: 'C',
-        explanation: 'Câu có từ cầu khiến "Hãy", dùng để đưa ra lời khuyên, đề nghị, khích lệ người trẻ điều chỉnh thái độ và hành vi khi tiếp cận công nghệ.',
-        appliedTheory: '📖 Lý thuyết vận dụng: Câu cầu khiến là câu có những từ ngữ cầu khiến như "hãy, đừng, chớ, đi, thôi, nào..." dùng để ra lệnh, yêu cầu, đề nghị hoặc khuyên nhủ.',
-        praiseMessage: '🎉 Hoàn toàn chính xác! Nắm chắc kiến thức phân loại câu theo mục đích nói!',
-        points: 1.0
-      },
-      {
-        id: 'q2_7',
-        questionNumber: 7,
-        stem: 'Thông điệp cốt lõi mà văn bản muốn gửi gắm tới thế hệ trẻ trong thời đại số là gì?',
-        options: [
-          { id: 'A', text: 'Nên cấm hoàn toàn trí tuệ nhân tạo trong trường học' },
-          { id: 'B', text: 'Chủ động làm chủ công nghệ bằng tư duy phản biện, giữ gìn bản sắc nhân văn và không ngừng tự trau dồi bản thân' },
-          { id: 'C', text: 'Phó thác toàn bộ công việc và học tập cho trí tuệ nhân tạo' },
-          { id: 'D', text: 'Từ chối mọi sự đổi mới công nghệ để bảo tồn truyền thống' }
-        ],
-        correctOption: 'B',
-        explanation: 'Tác giả khuyên người trẻ không hoang mang, không ỷ lại mà cần bản lĩnh "làm chủ công nghệ bằng nhân cách và tư duy phản biện", xem công nghệ là công cụ trợ lực cho sự phát triển con người.',
-        appliedTheory: '📖 Lý thuyết vận dụng: Rút ra bài học tư tưởng từ bài văn nghị luận là kĩ năng tổng hợp ở mức độ vận dụng cao, giúp người học định hình thế giới quan và hành vi đúng đắn.',
-        praiseMessage: '🏆 Xuất sắc 100%! Bạn đã đạt điểm tuyệt đối toàn bộ phần Trắc nghiệm Đọc hiểu!',
-        points: 1.0
+        explanation: '"Người tự đứng vững trên đôi chân của chính mình, dẫu gặp bước thăng trầm cũng tìm ra lối thoát."',
+        appliedTheory: '📖 Lý thuyết vận dụng: Tìm câu trả lời trực tiếp từ thông tin ngữ liệu đọc hiểu.',
+        praiseMessage: '🌟 Chuẩn xác 100%!'
       }
     ],
 
     essayPrompt: {
-      id: 'essay_q2',
-      questionNumber: 8,
-      prompt: 'Từ nội dung văn bản ở phần Đọc hiểu, anh/chị hãy viết một đoạn văn (khoảng 200 chữ) bàn về sự cần thiết phải rèn luyện tư duy phản biện đối với người trẻ trong thời đại bùng nổ thông tin hiện nay.',
-      maxScore: 3.0,
-      minWords: 150,
-      maxWords: 250,
+      id: 'essay_vsat_02',
+      questionNumber: 4,
+      prompt: 'Từ ý kiến "Trí tuệ mở ra từ gian khó, phẩm hạnh tôi luyện từ thử thách" trong đoạn trích, anh/chị hãy viết một bài văn nghị luận (khoảng 250 - 300 chữ) bàn về giá trị của những nghịch cảnh đối với sự trưởng thành của con người.',
+      maxScore: 30.0,
+      minWords: 200,
+      maxWords: 400,
+      sampleGuide: 'Mở bài giới thiệu nhận định (5đ); Thân bài giải thích nghịch cảnh, chứng minh bằng tấm gương kiên trì vượt khó, phê phán tư tưởng nản chí (12.5đ); Rút ra bài học hành động (5đ); Sáng tạo, chính tả (7.5đ).',
       rubric: [
-        {
-          id: 'crit_1',
-          criteriaName: 'Hình thức & Cấu trúc đoạn văn',
-          maxScore: 0.5,
-          description: 'Đảm bảo dung lượng khoảng 200 chữ, đúng cấu trúc một đoạn văn hoàn chỉnh.'
-        },
-        {
-          id: 'crit_2',
-          criteriaName: 'Xác định đúng trọng tâm nghị luận',
-          maxScore: 0.5,
-          description: 'Sự cần thiết của tư duy phản biện đối với người trẻ trước làn sóng tin tức và công nghệ.'
-        },
-        {
-          id: 'crit_3',
-          criteriaName: 'Lập luận, dẫn chứng & Mở rộng',
-          maxScore: 1.25,
-          description: 'Giải thích tư duy phản biện; phân tích tại sao cần có (tránh tin giả, chọn lọc tri thức đúng, không bị thao túng tâm lý); dẫn chứng thực tiễn; bài học hành động.'
-        },
-        {
-          id: 'crit_4',
-          criteriaName: 'Diễn đạt, Chính tả & Sáng tạo',
-          maxScore: 0.75,
-          description: 'Hành văn mạch lạc, lập luận chặt chẽ, vốn từ phong phú và giàu sức thuyết phục.'
-        }
-      ],
-      sampleGuide: `* Hướng dẫn chấm tham khảo:
-1. Mở đoạn (0.5đ): Nêu vấn đề: Trong kỷ nguyên bùng nổ thông tin và AI, tư duy phản biện là chiếc màng lọc tri thức tối quan trọng của người trẻ.
-2. Thân đoạn (1.75đ):
-   - Giải thích: Tư duy phản biện là khả năng phân tích, đánh giá vấn đề một cách khách quan, đa chiều và có căn cứ logic, không vội tin theo đám đông.
-   - Vì sao cần thiết?
-     + Giúp nhận diện tin giả (fake news), tránh bị dẫn dắt dư luận và thao túng tâm lý.
-     + Giúp kiểm chứng và sử dụng thông tin từ AI một cách thông minh, biến công nghệ thành đòn bẩy tri thức.
-     + Rèn luyện bản lĩnh độc lập, tự chủ đưa ra quyết định đúng đắn cho tương lai.
-   - Dẫn chứng: Những bạn trẻ biết chọn lọc thông tin khoa học, kiểm chứng nguồn tin trước khi chia sẻ trên mạng xã hội.
-   - Phản biện: Phê phán thái độ cả tin, a dua theo trào lưu "toxic" hoặc phản biện tiêu cực mang tính bài xích, bảo thủ.
-3. Kết đoạn (0.75đ): Khẳng định lại giá trị của tư duy phản biện và lời kêu gọi người trẻ không ngừng trau dồi tri thức mỗi ngày.`
+        { id: 'c1', criteriaName: 'Cấu trúc bài văn nghị luận', maxScore: 5.0, description: 'Bố cục hoàn chỉnh, mạch lạc.' },
+        { id: 'c2', criteriaName: 'Xác định đúng vấn đề nghị luận', maxScore: 5.0, description: 'Bàn về vai trò của nghịch cảnh đối với sự trưởng thành.' },
+        { id: 'c3', criteriaName: 'Luận điểm & Dẫn chứng thuyết phục', maxScore: 12.5, description: 'Dẫn chứng thực tế sâu sắc, lập luận chặt chẽ.' },
+        { id: 'c4', criteriaName: 'Chính tả & Phong cách sáng tạo', maxScore: 7.5, description: 'Hành văn lưu loát, giàu cảm xúc.' }
+      ]
     },
 
     passcodes: [
       {
-        id: 'pc_11',
-        code: 'VAN-AI-8866',
-        createdAt: '2026-08-18 10:00',
+        id: 'pc_21',
+        code: 'VSAT-2026-CODE-9921',
+        createdAt: '2026-08-16 09:00',
         isUsed: false,
-        note: 'Mã phòng thi chính thức'
-      },
-      {
-        id: 'pc_12',
-        code: 'VAN-AI-2244',
-        createdAt: '2026-08-18 10:00',
-        isUsed: false,
-        note: 'Mã dự phòng thí sinh tự do'
+        note: 'Mật khẩu ca sáng'
       }
     ]
   }

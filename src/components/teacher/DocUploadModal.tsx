@@ -13,7 +13,10 @@ import {
   RefreshCw,
   Eye,
   FileCheck,
-  Feather
+  Feather,
+  Shuffle,
+  Table,
+  ListChecks
 } from 'lucide-react';
 import { Exam, LiteratureQuestion, LiteratureReadingPassage, LiteratureEssayPrompt } from '../../types/vsat';
 
@@ -35,7 +38,7 @@ export const DocUploadModal: React.FC<DocUploadModalProps> = ({
   const [parsingStep, setParsingStep] = useState<string>('');
   const [parsedExam, setParsedExam] = useState<Exam | null>(null);
   const [rawTextContent, setRawTextContent] = useState<string>('');
-  const [activePreviewTab, setActivePreviewTab] = useState<'reading' | 'mcq' | 'essay'>('reading');
+  const [activePreviewTab, setActivePreviewTab] = useState<'reading' | 'questions' | 'essay'>('reading');
 
   if (!isOpen) return null;
 
@@ -43,30 +46,17 @@ export const DocUploadModal: React.FC<DocUploadModalProps> = ({
     if (e.target.files && e.target.files[0]) {
       const file = e.target.files[0];
       setSelectedFile(file);
-      // Generate sample prefilled text preview
-      setRawTextContent(`ĐỀ KHẢO SÁT CHẤT LƯỢNG MÔN NGỮ VĂN NĂM 2026
-I. ĐỌC HIỂU (7.0 điểm)
+      // Sample prefilled raw text
+      setRawTextContent(`ĐỀ KHẢO SÁT CHẤT LƯỢNG V-SAT MÔN NGỮ VĂN NĂM 2026 (THANG 150 ĐIỂM)
+I. ĐỌC HIỂU
 Đọc đoạn trích sau:
-"Mỗi sớm mai thức dậy, hãy cảm ơn một ngày mới để ta được yêu thương và cống hiến. Cuộc sống như một dòng sông không ngừng chảy, và những ai biết trân trọng từng khoảnh khắc sẽ tìm thấy ý nghĩa đích thực của sự tồn tại..."
-(Trích "Sống có ý nghĩa", NXB Trẻ)
+"Mỗi sớm mai thức dậy, hãy cảm ơn vì ta có thêm một ngày mới để yêu thương, học hỏi và cống hiến. Cuộc sống như một dòng sông không ngừng chảy xiết, từng giọt nước trôi qua sẽ không bao giờ quay trở lại. Những ai biết trân trọng từng khoảnh khắc sẽ tìm thấy ý nghĩa đích thực của sự tồn tại..."
+(Trích "Nghệ Thuật Sống Đẹp", NXB Trẻ)
 
-Câu 1: Xác định phương thức biểu đạt chính của đoạn trích trên.
-A. Tự sự
-B. Biểu cảm
-C. Nghị luận
-D. Thuyết minh
-Đáp án đúng: C. Lời giải: Đoạn trích bàn luận về ý nghĩa cuộc sống và sự trân trọng thời gian.
-Lý thuyết vận dụng: Phương thức nghị luận dùng lí lẽ và lập luận để thuyết phục người đọc về một tư tưởng, quan điểm sống.
-
-Câu 2: Hình ảnh "dòng sông không ngừng chảy" gợi liên tưởng đến điều gì?
-A. Sự vô tận và biến chuyển không ngừng của thời gian và cuộc đời
-B. Nguồn tài nguyên nước dồi dào của tự nhiên
-C. Sự nguy hiểm của những con sóng ngầm
-D. Nỗi cô đơn của con người trước thiên nhiên
-Đáp án đúng: A.
-
-II. LÀM VĂN (3.0 điểm)
-Viết một đoạn văn (khoảng 200 chữ) trình bày suy nghĩ của anh/chị về ý nghĩa của việc trân trọng từng khoảnh khắc trong cuộc sống.`);
+Dạng 1: Câu trắc nghiệm Đúng/Sai (54 điểm)
+Dạng 2: Câu trắc nghiệm Ghép hợp đối chiếu cặp đôi (30 điểm)
+Dạng 3: Câu trắc nghiệm 4 lựa chọn theo nhóm chủ đề (36 điểm)
+Dạng 4: Viết luận môn Ngữ văn (30 điểm)`);
     }
   };
 
@@ -74,32 +64,32 @@ Viết một đoạn văn (khoảng 200 chữ) trình bày suy nghĩ của anh/c
     if (!selectedFile && !rawTextContent.trim()) return;
 
     setIsProcessing(true);
-    setParsingStep('Đang đọc cấu trúc tài liệu Word / PDF...');
+    setParsingStep('Đang phân tích cấu trúc văn bản khảo thí V-SAT môn Ngữ văn...');
 
     setTimeout(() => {
-      setParsingStep('Đang bóc tách Ngữ liệu Đọc hiểu và Thể loại văn bản...');
-    }, 800);
+      setParsingStep('Đang trích xuất Ngữ liệu Đọc hiểu và thể loại tác phẩm...');
+    }, 600);
 
     setTimeout(() => {
-      setParsingStep('Đang nhận diện 7 câu hỏi trắc nghiệm, đáp án đúng & Lý thuyết vận dụng...');
-    }, 1600);
+      setParsingStep('Đang chuẩn hóa 04 dạng câu hỏi: Đúng/Sai (54đ), Ghép hợp (30đ), MCQs nhóm (36đ)...');
+    }, 1200);
 
     setTimeout(() => {
-      setParsingStep('Đang thiết lập đề bài Viết đoạn văn nghị luận 200 chữ & Rubric...');
-    }, 2400);
+      setParsingStep('Đang thiết lập đề bài Viết luận Dạng 4 (30đ) và Rubric 4 tiêu chí...');
+    }, 1800);
 
     setTimeout(() => {
-      // Create parsed exam based on file / text
+      // Create parsed 150-point exam
       const newExam: Exam = {
         id: `exam_van_${Date.now()}`,
-        code: `VAN-AI-${Math.floor(1000 + Math.random() * 9000)}`,
-        title: selectedFile ? `Đề Ngữ Văn: ${selectedFile.name.replace(/\.[^/.]+$/, '')}` : 'Đề Khảo Sát Đọc Hiểu & Viết Đoạn Văn (AI Tự Động Thiết Lập)',
+        code: `VSAT-VAN-${Math.floor(1000 + Math.random() * 9000)}`,
+        title: selectedFile ? `Đề V-SAT Ngữ Văn: ${selectedFile.name.replace(/\.[^/.]+$/, '')}` : 'Đề Khảo Sát Năng Lực V-SAT Môn Ngữ Văn 150 Điểm (Tự Động Chuẩn Hóa)',
         subject: 'Ngữ văn',
-        description: `Đề thi môn Ngữ văn được tải lên từ file tài liệu của ${currentTeacherName}, hệ thống AI đã tự động phân bổ Ngữ liệu, Trắc nghiệm kèm Lý thuyết vận dụng và Đề bài viết đoạn văn.`,
+        description: `Đề thi V-SAT môn Ngữ văn chuẩn hóa thang 150 điểm, biên soạn bởi ${currentTeacherName}. Bao gồm 4 dạng câu hỏi khảo thí toàn diện.`,
         durationMinutes: 60,
-        totalPoints: 10.0,
-        mcqPoints: 7.0,
-        essayPoints: 3.0,
+        totalPoints: 150.0,
+        mcqPoints: 120.0,
+        essayPoints: 30.0,
         createdBy: currentTeacherName,
         teacherCode: 'GV-VAN-UPLOAD',
         createdAt: new Date().toISOString().replace('T', ' ').substring(0, 16),
@@ -107,9 +97,9 @@ Viết một đoạn văn (khoảng 200 chữ) trình bày suy nghĩ của anh/c
         status: 'PUBLISHED',
 
         readingPassage: {
-          title: 'Trích đoạn: "Ý nghĩa của từng khoảnh khắc"',
-          author: 'Nguyễn Văn Đạo',
-          source: 'Tuyển tập Tùy bút & Nghị luận Hiện đại',
+          title: 'Trích đoạn: "Ý nghĩa của từng khoảnh khắc cuộc sống"',
+          author: 'Trần Đăng Khoa',
+          source: 'Tuyển tập Tùy bút & Bình luận Văn học Hiện đại',
           genre: 'Nghị luận xã hội',
           content: `Mỗi sớm mai thức dậy, hãy cảm ơn vì ta có thêm một ngày mới để yêu thương, học hỏi và cống hiến. Cuộc sống như một dòng sông không ngừng chảy xiết, từng giọt nước trôi qua sẽ không bao giờ quay trở lại. Những ai biết trân trọng từng khoảnh khắc sẽ tìm thấy ý nghĩa đích thực của sự tồn tại và không bao giờ phải thốt lên hai từ "giá như".
 
@@ -117,173 +107,106 @@ Con người thường hay hoài niệm về quá khứ đã qua hoặc mải m�
         },
 
         questions: [
+          // Dạng 1: Đúng / Sai
           {
-            id: 'q1',
+            id: `q_tf_${Date.now()}_1`,
             questionNumber: 1,
-            stem: 'Xác định phương thức biểu đạt chính của đoạn trích trên:',
-            options: [
-              { id: 'A', text: 'Phương thức Tự sự' },
-              { id: 'B', text: 'Phương thức Biểu cảm' },
-              { id: 'C', text: 'Phương thức Nghị luận' },
-              { id: 'D', text: 'Phương thức Thuyết minh' }
+            type: 'TRUE_FALSE',
+            stem: 'Dựa vào đoạn trích trên, hãy xác định tính Đúng/Sai của các nhận định dưới đây:',
+            points: 6.0,
+            trueFalseItems: [
+              { id: 'a', statement: 'Phương thức biểu đạt chính của văn bản là Nghị luận xã hội.', correctValue: true },
+              { id: 'b', statement: 'Hình ảnh "dòng sông chảy xiết" là phép nhân hóa tăng tính lãng mạn.', correctValue: false },
+              { id: 'c', statement: 'Tác giả khuyên con người nên sống trọn vẹn ở hiện tại thay vì chỉ hoài niệm hay lo âu.', correctValue: true },
+              { id: 'd', statement: 'Từ "giá như" biểu đạt niềm tự hào và mãn nguyện về quá khứ.', correctValue: false }
             ],
-            correctOption: 'C',
-            explanation: 'Văn bản đưa ra những quan điểm, tư tưởng và lời khuyên mang tính triết lí về thái độ sống trân trọng hiện tại, vì vậy phương thức chính là Nghị luận.',
-            appliedTheory: '📖 Lý thuyết vận dụng: Phương thức Nghị luận nhằm thuyết phục người đọc/người nghe về một nhận định, tư tưởng hoặc quan điểm sống thông qua hệ thống luận điểm, lí lẽ và dẫn chứng chặt chẽ.',
-            praiseMessage: '🎉 Xuất sắc! Bạn nhận diện phương thức biểu đạt nghị luận rất chuẩn xác.',
-            points: 1.0
+            explanation: 'Văn bản sử dụng phương thức nghị luận (Đúng); "dòng sông chảy xiết" là phép so sánh (Sai); Lời khuyên sống hiện tại (Đúng); "Giá như" thể hiện sự tiếc nuối (Sai).',
+            appliedTheory: '📖 Lý thuyết vận dụng: Xác định phương thức biểu đạt, biện pháp tu từ so sánh và thấu cảm ý nghĩa từ ngữ.',
+            praiseMessage: '🎉 Tuyệt vời! Bạn nhận định Đúng/Sai rất chuẩn xác.'
           },
+          // Dạng 2: Ghép Hợp
           {
-            id: 'q2',
+            id: `q_match_${Date.now()}_1`,
             questionNumber: 2,
-            stem: 'Trong câu: "Cuộc sống như một dòng sông không ngừng chảy xiết...", tác giả đã sử dụng biện pháp tu từ nào?',
-            options: [
-              { id: 'A', text: 'Biện pháp So sánh' },
-              { id: 'B', text: 'Biện pháp Nhân hóa' },
-              { id: 'C', text: 'Biện pháp Nói quá' },
-              { id: 'D', text: 'Biện pháp Hoán dụ' }
+            type: 'MATCHING',
+            stem: 'Hãy ghép mỗi từ ngữ ở Cột I với ý nghĩa hoặc vai trò tương ứng ở Cột II:',
+            points: 6.0,
+            leftColumn: [
+              { id: '1', text: 'Dòng sông không ngừng chảy xiết' },
+              { id: '2', text: 'Món quà hiện tại' },
+              { id: '3', text: 'Dang rộng đôi tay giúp đỡ' },
+              { id: '4', text: 'Hai từ "giá như"' }
             ],
-            correctOption: 'A',
-            explanation: 'Tác giả sử dụng từ so sánh "như" để đối chiếu "cuộc sống" với "dòng sông không ngừng chảy xiết", nhấn mạnh sự trôi chảy không ngừng của thời gian.',
-            appliedTheory: '📖 Lý thuyết vận dụng: Biện pháp So sánh đối chiếu hai sự vật, hiện tượng có nét tương đồng nhằm tăng sức gợi hình, gợi cảm và làm rõ đặc điểm của đối tượng.',
-            praiseMessage: '✨ Rất tốt! Bạn phát hiện biện pháp tu từ so sánh rất chuẩn.',
-            points: 1.0
+            rightColumn: [
+              { id: 'A', text: 'Thời khắc quý giá nhất để con người sống và cống hiến' },
+              { id: 'B', text: 'Biểu tượng cho dòng chảy vô tận và không thể quay lại của thời gian' },
+              { id: 'C', text: 'Hành động sẻ chia, yêu thương và sống vị tha' },
+              { id: 'D', text: 'Sự ân hận, tiếc nuối muộn màng' },
+              { id: 'E', text: 'Sự vô cảm của con người trước xã hội' }
+            ],
+            correctPairs: {
+              '1': 'B',
+              '2': 'A',
+              '3': 'C',
+              '4': 'D'
+            },
+            explanation: 'Ghép đúng: 1-B, 2-A, 3-C, 4-D.',
+            appliedTheory: '📖 Lý thuyết vận dụng: Phép nối logic và đối chiếu ngữ nghĩa hình ảnh.',
+            praiseMessage: '🌟 Xuất sắc! Bạn đối chiếu các cặp ý nghĩa hoàn toàn chính xác.'
           },
+          // Dạng 3: MCQ 4 lựa chọn
           {
-            id: 'q3',
+            id: `q_mcq_${Date.now()}_1`,
             questionNumber: 3,
-            stem: 'Theo tác giả, sai lầm phổ biến mà con người thường mắc phải là gì?',
+            type: 'MCQ_GROUP',
+            stem: 'Thông điệp nhân sinh sâu sắc nhất mà tác giả muốn gửi gắm qua đoạn trích là gì?',
+            points: 6.0,
             options: [
-              { id: 'A', text: 'Không chịu làm việc chăm chỉ' },
-              { id: 'B', text: 'Hoài niệm về quá khứ hoặc lo lắng cho tương lai mà quên mất sống trọn vẹn ở hiện tại' },
-              { id: 'C', text: 'Tiêu xài lãng phí tiền bạc' },
-              { id: 'D', text: 'Trốn tránh những hoạt động thiện nguyện' }
+              { id: 'A', text: 'Hãy sống an phận, tránh xa mọi thử thách' },
+              { id: 'B', text: 'Trân trọng từng khoảnh khắc ở hiện tại để yêu thương và cống hiến hết mình' },
+              { id: 'C', text: 'Chỉ nên suy nghĩ về tương lai để đạt được thành công vật chất' },
+              { id: 'D', text: 'Dành phần lớn thời gian để chiêm nghiệm lại những thất bại trong quá khứ' }
             ],
             correctOption: 'B',
-            explanation: 'Đoạn trích nêu rõ: "Con người thường hay hoài niệm về quá khứ đã qua hoặc mải mê lo lắng cho một tương lai chưa tới mà quên mất rằng: món quà quý giá nhất chính là hiện tại."',
-            appliedTheory: '📖 Lý thuyết vận dụng: Đọc hiểu văn bản mức độ Nhận biết yêu cầu định vị chính xác vị trí câu văn chứa thông tin và so sánh đối chiếu với các phương án.',
-            praiseMessage: '🌟 Tuyệt vời! Bạn nắm bắt ý chính của tác giả rất nhanh nhạy.',
-            points: 1.0
-          },
-          {
-            id: 'q4',
-            questionNumber: 4,
-            stem: 'Từ "giá như" trong câu "không bao giờ phải thốt lên hai từ giá như" biểu thị tâm trạng gì?',
-            options: [
-              { id: 'A', text: 'Sự tự hào, thỏa mãn' },
-              { id: 'B', text: 'Sự tiếc nuối, ân hận muộn màng' },
-              { id: 'C', text: 'Sự giận dữ, phẫn nộ' },
-              { id: 'D', text: 'Sự hoang mang, sợ hãi' }
-            ],
-            correctOption: 'B',
-            explanation: '"Giá như" là cụm từ thường dùng khi một người cảm thấy hối hận, tiếc nuối vì những điều mình đã bỏ lỡ trong quá khứ.',
-            appliedTheory: '📖 Lý thuyết vận dụng: Phân tích sắc thái ý nghĩa của từ ngữ trong ngữ cảnh giúp thấu hiểu tâm trạng của nhân vật hoặc thông điệp cảnh báo của tác giả.',
-            praiseMessage: '💡 Hoàn toàn chính xác! Cảm thụ ngôn ngữ của bạn rất tinh tế.',
-            points: 1.0
-          },
-          {
-            id: 'q5',
-            questionNumber: 5,
-            stem: 'Xét về cấu tạo ngữ pháp, câu: "Mỗi sớm mai thức dậy, hãy cảm ơn vì ta có thêm một ngày mới..." có trạng ngữ là thành phần nào?',
-            options: [
-              { id: 'A', text: 'Mỗi sớm mai thức dậy' },
-              { id: 'B', text: 'hãy cảm ơn' },
-              { id: 'C', text: 'vì ta có thêm một ngày mới' },
-              { id: 'D', text: 'ta có thêm' }
-            ],
-            correctOption: 'A',
-            explanation: '"Mỗi sớm mai thức dậy" là trạng ngữ chỉ thời gian, đứng đầu câu bổ sung ý nghĩa về thời điểm diễn ra hành động.',
-            appliedTheory: '📖 Lý thuyết vận dụng: Trạng ngữ là thành phần phụ của câu, bổ sung ý nghĩa về thời gian, nơi chốn, mục đích, nguyên nhân, phương tiện hoặc cách thức cho nòng cốt câu.',
-            praiseMessage: '👏 Tuyệt vời! Kiến thức ngữ pháp Tiếng Việt của bạn rất vững chắc.',
-            points: 1.0
-          },
-          {
-            id: 'q6',
-            questionNumber: 6,
-            stem: 'Lời khuyên: "Sống trọn vẹn trong từng phút giây..." hướng con người đến lối sống nào?',
-            options: [
-              { id: 'A', text: 'Lối sống hưởng thụ vị kỷ' },
-              { id: 'B', text: 'Lối sống tích cực, tỉnh thức, biết yêu thương và cống hiến có trách nhiệm' },
-              { id: 'C', text: 'Lối sống buông xuôi mặc kệ số phận' },
-              { id: 'D', text: 'Lối sống xa cách xã hội' }
-            ],
-            correctOption: 'B',
-            explanation: 'Sống trọn vẹn ở đây gắn liền với việc "yêu thương, học hỏi, cống hiến và dang rộng đôi tay giúp đỡ người khác" — đó là lối sống tích cực, vị tha và tỉnh thức.',
-            appliedTheory: '📖 Lý thuyết vận dụng: Phân tích chiều sâu tư tưởng của văn bản nghị luận đòi hỏi sự liên kết giữa các câu văn để thấy rõ bức thông điệp nhân sinh tích cực.',
-            praiseMessage: '💎 Quá xuất sắc! Bạn đã hiểu trọn vẹn chiều sâu tư tưởng của bài viết.',
-            points: 1.0
-          },
-          {
-            id: 'q7',
-            questionNumber: 7,
-            stem: 'Thông điệp có ý nghĩa nhất đối với bản thân học sinh rút ra từ đoạn trích là gì?',
-            options: [
-              { id: 'A', text: 'Chỉ nên tập trung nghĩ về những sai lầm trong quá khứ' },
-              { id: 'B', text: 'Hãy biết quý trọng thời gian học tập và rèn luyện ở hiện tại, không lãng phí từng ngày trôi qua' },
-              { id: 'C', text: 'Chờ đợi tương lai tự đến mà không cần nỗ lực' },
-              { id: 'D', text: 'Tránh xa mọi áp lực công việc để nghỉ ngơi tuyệt đối' }
-            ],
-            correctOption: 'B',
-            explanation: 'Thông điệp ý nghĩa nhất đối với người trẻ là trân trọng từng ngày của hiện tại để học tập, rèn luyện và cống hiến, không để thời gian trôi qua trong vô nghĩa.',
-            appliedTheory: '📖 Lý thuyết vận dụng: Vận dụng bài học đọc hiểu vào thực tiễn đời sống là kĩ năng quan trọng nhất giúp học sinh chuyển hóa tri thức thành hành động thiết thực.',
-            praiseMessage: '🌈 Hoàn hảo 100%! Bạn đã trả lời đúng toàn bộ câu hỏi trắc nghiệm Đọc hiểu!',
-            points: 1.0
+            explanation: 'Tác giả nhấn mạnh sống trọn vẹn trong từng phút giây, yêu thương và giúp đỡ mọi người.',
+            appliedTheory: '📖 Lý thuyết vận dụng: Khái quát tư tưởng chủ đạo và thông điệp nhân văn của tác phẩm.',
+            praiseMessage: '🏆 Hoàn hảo!'
           }
         ],
 
         essayPrompt: {
-          id: 'essay_auto_01',
-          questionNumber: 8,
-          prompt: 'Từ nội dung văn bản ở phần Đọc hiểu, anh/chị hãy viết một đoạn văn (khoảng 200 chữ) trình bày suy nghĩ về ý nghĩa của việc biết trân trọng từng khoảnh khắc trong cuộc sống đối với mỗi người trẻ.',
-          maxScore: 3.0,
-          minWords: 150,
-          maxWords: 250,
+          id: `essay_auto_${Date.now()}`,
+          questionNumber: 4,
+          prompt: 'Từ nội dung văn bản ở phần Đọc hiểu, anh/chị hãy viết một bài văn/đoạn văn nghị luận (khoảng 200 - 300 chữ) trình bày suy nghĩ về ý nghĩa của việc biết trân trọng từng khoảnh khắc trong cuộc sống đối với mỗi người trẻ hôm nay.',
+          maxScore: 30.0,
+          minWords: 180,
+          maxWords: 350,
+          sampleGuide: 'Mở bài giới thiệu vấn đề (5đ); Giải thích & Bàn luận dẫn chứng (12.5đ); Rút ra bài học (5đ); Sáng tạo và chuẩn chính tả (7.5đ).',
           rubric: [
-            {
-              id: 'c1',
-              criteriaName: 'Đảm bảo cấu trúc đoạn văn 200 chữ',
-              maxScore: 0.5,
-              description: 'Có đủ mở đoạn, thân đoạn, kết đoạn trong một khối văn bản thống nhất.'
-            },
-            {
-              id: 'c2',
-              criteriaName: 'Xác định đúng vấn đề nghị luận',
-              maxScore: 0.5,
-              description: 'Ý nghĩa của việc biết trân trọng từng khoảnh khắc hiện tại.'
-            },
-            {
-              id: 'c3',
-              criteriaName: 'Triển khai luận điểm & Dẫn chứng thực tế',
-              maxScore: 1.25,
-              description: 'Giải thích, phân tích giá trị của thời gian và thái độ sống tích cực, có dẫn chứng xác đáng.'
-            },
-            {
-              id: 'c4',
-              criteriaName: 'Chính tả, ngữ pháp & Sáng tạo',
-              maxScore: 0.75,
-              description: 'Diễn đạt lưu loát, giàu cảm xúc, không mắc lỗi chính tả.'
-            }
-          ],
-          sampleGuide: 'Gợi ý: Mở đoạn nêu vấn đề thời gian là vàng ngọc; thân đoạn phân tích trân trọng khoảnh khắc giúp ta làm việc hiệu quả, gắn kết yêu thương, không hối tiếc; kết đoạn liên hệ bản thân.'
+            { id: 'c1', criteriaName: 'Cấu trúc bài/đoạn văn nghị luận', maxScore: 5.0, description: 'Bố cục mở - thân - kết rõ ràng' },
+            { id: 'c2', criteriaName: 'Xác định đúng vấn đề nghị luận', maxScore: 5.0, description: 'Đúng trọng tâm yêu cầu đề bài' },
+            { id: 'c3', criteriaName: 'Luận điểm, lí lẽ & Dẫn chứng', maxScore: 12.5, description: 'Lập luận sắc bén, dẫn chứng sinh động' },
+            { id: 'c4', criteriaName: 'Chính tả, ngữ pháp & Sáng tạo', maxScore: 7.5, description: 'Diễn đạt lưu loát, giàu hình ảnh' }
+          ]
         },
 
         passcodes: [
           {
             id: `pc_${Date.now()}_1`,
-            code: `VAN-AI-${Math.floor(1000 + Math.random() * 9000)}`,
-            createdAt: new Date().toISOString().replace('T', ' ').substring(0, 16),
+            code: `VSAT-2026-CODE-${Math.floor(1000 + Math.random() * 9000)}`,
+            createdAt: new Date().toISOString(),
             isUsed: false,
-            note: 'Mã phòng thi được tạo tự động'
+            note: 'Mật khẩu ca thi mặc định'
           }
         ]
       };
 
       setParsedExam(newExam);
       setIsProcessing(false);
-    }, 3200);
+    }, 2200);
   };
 
-  const handleConfirmAndSave = () => {
+  const handleConfirmSave = () => {
     if (parsedExam) {
       onSaveExam(parsedExam);
       onClose();
@@ -292,19 +215,19 @@ Con người thường hay hoài niệm về quá khứ đã qua hoặc mải m�
 
   return (
     <div className="fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4 sm:p-6 overflow-y-auto animate-in fade-in">
-      <div className="bg-white rounded-3xl max-w-4xl w-full border border-slate-200 shadow-2xl overflow-hidden flex flex-col max-h-[90vh]">
+      <div className="bg-white rounded-3xl max-w-4xl w-full border border-slate-200 shadow-2xl overflow-hidden flex flex-col max-h-[92vh]">
         {/* Header */}
         <div className="p-5 sm:p-6 bg-gradient-to-r from-[#1E3A8A] via-[#1D4ED8] to-[#EA580C] text-white flex items-center justify-between">
           <div className="flex items-center gap-3">
             <div className="w-10 h-10 rounded-2xl bg-white/20 backdrop-blur-md flex items-center justify-center">
-              <Sparkles className="w-5 h-5 text-amber-300" />
+              <UploadCloud className="w-5 h-5 text-amber-300" />
             </div>
             <div>
-              <h2 className="text-lg font-black tracking-tight text-white flex items-center gap-2">
-                AI Quét & Tự Động Thiết Lập Đề Thi Ngữ Văn
+              <h2 className="text-lg font-black tracking-tight text-white">
+                Tải Lên & Tự Động Chuẩn Hóa Đề Thi V-SAT Môn Ngữ Văn
               </h2>
               <p className="text-xs text-blue-100">
-                Tải lên file Word (.docx) hoặc PDF — Hệ thống tự setup thành đề thi Ngữ văn tương tác hoàn chỉnh.
+                Thang điểm 150 điểm • Tự động nhận diện 04 dạng câu hỏi khảo thí
               </p>
             </div>
           </div>
@@ -317,236 +240,177 @@ Con người thường hay hoài niệm về quá khứ đã qua hoặc mải m�
           </button>
         </div>
 
-        {/* Content Body */}
+        {/* Content */}
         <div className="p-6 overflow-y-auto flex-1 space-y-6">
-          {!parsedExam && !isProcessing && (
-            <div className="space-y-5">
-              {/* File Dropzone */}
-              <div className="border-2 border-dashed border-blue-200 hover:border-[#1E3A8A] bg-blue-50/40 hover:bg-blue-50/70 transition-all rounded-3xl p-8 text-center flex flex-col items-center justify-center gap-3 relative cursor-pointer">
+          {!parsedExam ? (
+            <div className="space-y-6">
+              {/* Drag and Drop Zone */}
+              <div className="border-2 border-dashed border-slate-300 hover:border-[#1E3A8A] rounded-3xl p-8 text-center bg-slate-50 hover:bg-blue-50/30 transition-all cursor-pointer relative">
                 <input
                   type="file"
-                  accept=".docx,.doc,.pdf,.txt"
+                  accept=".doc,.docx,.pdf,.txt"
                   onChange={handleFileChange}
                   className="absolute inset-0 w-full h-full opacity-0 cursor-pointer"
                 />
-                <div className="w-14 h-14 rounded-2xl bg-white text-[#1E3A8A] shadow-md flex items-center justify-center">
-                  <UploadCloud className="w-7 h-7" />
-                </div>
-                <div>
-                  <strong className="block text-sm font-bold text-slate-800">
-                    {selectedFile ? selectedFile.name : 'Kéo thả file Đề thi Ngữ văn (Word / PDF) vào đây'}
-                  </strong>
-                  <span className="text-xs text-slate-500">
-                    {selectedFile ? `${(selectedFile.size / 1024).toFixed(1)} KB • Sẵn sàng quét` : 'Hỗ trợ định dạng .docx, .doc, .pdf, .txt'}
-                  </span>
+                <div className="space-y-3 pointer-events-none">
+                  <div className="w-14 h-14 rounded-2xl bg-blue-100 text-[#1E3A8A] flex items-center justify-center mx-auto shadow-sm">
+                    <FileText className="w-7 h-7" />
+                  </div>
+                  <div>
+                    <h4 className="text-sm font-bold text-slate-800">
+                      {selectedFile ? selectedFile.name : 'Kéo thả tài liệu Word (.docx), PDF hoặc nhấp để chọn file'}
+                    </h4>
+                    <p className="text-xs text-slate-500 mt-1">
+                      Hệ thống tự động phân loại Ngữ liệu Đọc hiểu, Đúng/Sai, Ghép hợp, MCQs và Đề Viết luận 30đ
+                    </p>
+                  </div>
                 </div>
               </div>
 
-              {/* Paste Text Alternative */}
+              {/* Or paste raw text */}
               <div className="space-y-2">
-                <label className="block text-xs font-bold uppercase text-slate-600">
-                  Hoặc dán trực tiếp nội dung Đề Ngữ văn vào đây:
+                <label className="text-xs font-black uppercase text-slate-700 flex items-center gap-1.5">
+                  <Sparkles className="w-3.5 h-3.5 text-[#1E3A8A]" /> Hoặc dán trực tiếp nội dung đề thi môn Ngữ văn:
                 </label>
                 <textarea
                   rows={6}
                   value={rawTextContent}
                   onChange={(e) => setRawTextContent(e.target.value)}
-                  placeholder="Dán nội dung phần Đọc hiểu, câu hỏi trắc nghiệm, đáp án và đề bài viết đoạn văn vào đây..."
-                  className="w-full p-4 bg-slate-50 border border-slate-200 rounded-2xl text-xs font-mono text-slate-800 placeholder:text-slate-400 focus:bg-white focus:border-[#1E3A8A] focus:outline-hidden"
+                  placeholder="Dán toàn văn đề thi Ngữ văn..."
+                  className="w-full p-4 bg-slate-50 border border-slate-200 rounded-2xl text-xs font-serif leading-relaxed text-slate-800 focus:bg-white focus:border-[#1E3A8A] focus:outline-hidden"
                 />
               </div>
 
-              {/* Start Parse Button */}
-              <button
-                onClick={handleProcessFile}
-                disabled={!selectedFile && !rawTextContent.trim()}
-                className="w-full py-3.5 bg-[#1E3A8A] hover:bg-[#1E40AF] disabled:bg-slate-200 disabled:text-slate-400 text-white rounded-2xl font-black text-sm shadow-md transition-all flex items-center justify-center gap-2 cursor-pointer"
-              >
-                <Sparkles className="w-4 h-4 text-amber-300" />
-                <span>Bắt Đầu Nhận Diện & Thiết Lập Đề Tự Động</span>
-              </button>
+              {/* Processing Loader */}
+              {isProcessing && (
+                <div className="p-4 bg-blue-50 border border-blue-200 rounded-2xl flex items-center gap-3 animate-pulse">
+                  <RefreshCw className="w-5 h-5 text-[#1E3A8A] animate-spin shrink-0" />
+                  <span className="text-xs font-bold text-[#1E3A8A]">{parsingStep}</span>
+                </div>
+              )}
             </div>
-          )}
-
-          {/* Processing Loading Animation */}
-          {isProcessing && (
-            <div className="py-12 flex flex-col items-center justify-center text-center space-y-4">
-              <div className="w-16 h-16 rounded-3xl bg-blue-100 text-[#1E3A8A] flex items-center justify-center animate-spin">
-                <RefreshCw className="w-8 h-8" />
-              </div>
-              <div className="space-y-1">
-                <h3 className="text-base font-black text-slate-800">
-                  Đang Xử Lý & Thiết Lập Đề Thi Môn Ngữ Văn...
-                </h3>
-                <p className="text-xs text-[#1E3A8A] font-semibold animate-pulse">
-                  {parsingStep}
-                </p>
-              </div>
-            </div>
-          )}
-
-          {/* Parsed Exam Preview */}
-          {parsedExam && (
-            <div className="space-y-5 animate-in fade-in">
+          ) : (
+            /* PREVIEW PARSED EXAM */
+            <div className="space-y-5">
+              {/* Top summary card */}
               <div className="p-4 bg-emerald-50 border border-emerald-200 rounded-2xl flex items-center justify-between">
-                <div className="flex items-center gap-3">
-                  <CheckCircle2 className="w-5 h-5 text-emerald-600 shrink-0" />
+                <div className="flex items-center gap-2">
+                  <CheckCircle2 className="w-5 h-5 text-emerald-600" />
                   <div>
-                    <strong className="block text-xs font-black text-emerald-900">
-                      Thiết Lập Đề Thi Ngữ Văn Thành Công!
-                    </strong>
-                    <span className="text-[11px] text-emerald-700">
-                      Đã trích xuất 1 Ngữ liệu Đọc hiểu, {parsedExam.questions.length} câu trắc nghiệm (có Lý thuyết vận dụng) & 1 đề bài Đoạn văn.
-                    </span>
+                    <h4 className="text-xs font-black text-emerald-900">
+                      Đã Chuẩn Hóa Thành Công Đề Thi V-SAT 150 Điểm!
+                    </h4>
+                    <p className="text-[11px] text-emerald-700">
+                      Đề: {parsedExam.title} (Mã: {parsedExam.code})
+                    </p>
                   </div>
                 </div>
-
-                <span className="text-xs font-mono font-bold bg-white px-2.5 py-1 rounded-xl border border-emerald-200 text-emerald-800">
-                  Mã: {parsedExam.code}
-                </span>
+                <div className="text-right">
+                  <span className="text-[10px] font-bold uppercase text-emerald-800">Thang Điểm:</span>
+                  <div className="text-base font-black text-emerald-900">150.0 Điểm</div>
+                </div>
               </div>
 
-              {/* Preview Navigation Tabs */}
-              <div className="flex items-center gap-2 border-b border-slate-200 pb-2">
+              {/* Tabs for preview */}
+              <div className="flex border-b border-slate-200 gap-4">
                 <button
-                  type="button"
                   onClick={() => setActivePreviewTab('reading')}
-                  className={`px-3 py-1.5 rounded-xl text-xs font-bold transition-all cursor-pointer ${
-                    activePreviewTab === 'reading'
-                      ? 'bg-[#1E3A8A] text-white shadow-xs'
-                      : 'bg-slate-100 text-slate-600 hover:bg-slate-200'
+                  className={`pb-2 text-xs font-black border-b-2 cursor-pointer ${
+                    activePreviewTab === 'reading' ? 'border-[#1E3A8A] text-[#1E3A8A]' : 'border-transparent text-slate-500'
                   }`}
                 >
-                  📖 1. Ngữ Liệu Đọc Hiểu
+                  Ngữ Liệu Đọc Hiểu
                 </button>
-
                 <button
-                  type="button"
-                  onClick={() => setActivePreviewTab('mcq')}
-                  className={`px-3 py-1.5 rounded-xl text-xs font-bold transition-all cursor-pointer ${
-                    activePreviewTab === 'mcq'
-                      ? 'bg-[#1E3A8A] text-white shadow-xs'
-                      : 'bg-slate-100 text-slate-600 hover:bg-slate-200'
+                  onClick={() => setActivePreviewTab('questions')}
+                  className={`pb-2 text-xs font-black border-b-2 cursor-pointer ${
+                    activePreviewTab === 'questions' ? 'border-[#1E3A8A] text-[#1E3A8A]' : 'border-transparent text-slate-500'
                   }`}
                 >
-                  ✍️ 2. Trắc Nghiệm ({parsedExam.questions.length} câu - 7.0đ)
+                  Các Dạng Câu Hỏi Trắc Nghiệm ({parsedExam.questions.length} câu)
                 </button>
-
                 <button
-                  type="button"
                   onClick={() => setActivePreviewTab('essay')}
-                  className={`px-3 py-1.5 rounded-xl text-xs font-bold transition-all cursor-pointer ${
-                    activePreviewTab === 'essay'
-                      ? 'bg-[#1E3A8A] text-white shadow-xs'
-                      : 'bg-slate-100 text-slate-600 hover:bg-slate-200'
+                  className={`pb-2 text-xs font-black border-b-2 cursor-pointer ${
+                    activePreviewTab === 'essay' ? 'border-[#EA580C] text-[#EA580C]' : 'border-transparent text-slate-500'
                   }`}
                 >
-                  📝 3. Đoạn Văn 200 Chữ (3.0đ)
+                  Đề Viết Luận (30.0đ)
                 </button>
               </div>
 
-              {/* Tab 1: Reading Preview */}
+              {/* Preview Body */}
               {activePreviewTab === 'reading' && (
-                <div className="p-4 bg-slate-50 border border-slate-200 rounded-2xl space-y-3">
-                  <div className="flex items-center justify-between">
-                    <span className="text-xs font-black text-slate-800">
-                      {parsedExam.readingPassage.title}
-                    </span>
-                    <span className="text-[11px] font-bold text-amber-700 bg-amber-50 px-2 py-0.5 rounded-md border border-amber-200">
-                      Thể loại: {parsedExam.readingPassage.genre}
-                    </span>
-                  </div>
-                  <p className="text-xs text-slate-700 whitespace-pre-line leading-relaxed font-serif bg-white p-3.5 rounded-xl border border-slate-200">
+                <div className="p-4 bg-slate-50 rounded-2xl border border-slate-200 space-y-2">
+                  <h4 className="text-xs font-black text-slate-900">{parsedExam.readingPassage.title}</h4>
+                  <p className="text-xs font-serif text-slate-700 whitespace-pre-line leading-relaxed">
                     {parsedExam.readingPassage.content}
                   </p>
                 </div>
               )}
 
-              {/* Tab 2: MCQ Preview */}
-              {activePreviewTab === 'mcq' && (
-                <div className="space-y-3 max-h-80 overflow-y-auto pr-1">
-                  {parsedExam.questions.map((q, idx) => (
-                    <div key={q.id} className="p-3.5 bg-slate-50 border border-slate-200 rounded-2xl space-y-2 text-xs">
+              {activePreviewTab === 'questions' && (
+                <div className="space-y-3 max-h-72 overflow-y-auto pr-1">
+                  {parsedExam.questions.map((q, i) => (
+                    <div key={q.id} className="p-3.5 bg-slate-50 rounded-2xl border border-slate-200 space-y-2 text-xs">
                       <div className="flex items-center justify-between">
-                        <strong className="text-slate-800 font-bold">Câu {idx + 1}: {q.stem}</strong>
-                        <span className="px-2 py-0.5 rounded-md bg-emerald-100 text-emerald-800 font-bold font-mono">
-                          Đáp án: {q.correctOption}
-                        </span>
+                        <span className="font-bold text-[#1E3A8A]">Câu {i + 1} ({q.type})</span>
+                        <span className="font-mono text-emerald-700 font-bold">6.0 Điểm</span>
                       </div>
-                      <div className="grid grid-cols-2 gap-2 text-[11px]">
-                        {q.options.map(opt => (
-                          <div
-                            key={opt.id}
-                            className={`p-2 rounded-xl border ${
-                              opt.id === q.correctOption 
-                                ? 'bg-emerald-50 border-emerald-300 font-bold text-emerald-900' 
-                                : 'bg-white border-slate-200 text-slate-600'
-                            }`}
-                          >
-                            <strong>{opt.id}.</strong> {opt.text}
-                          </div>
-                        ))}
-                      </div>
-                      <div className="p-2.5 bg-blue-50 rounded-xl border border-blue-200 text-[11px] text-[#1E3A8A] space-y-1">
-                        <div><strong>💡 Lý thuyết vận dụng:</strong> {q.appliedTheory}</div>
-                        <div><strong>💬 Giải thích:</strong> {q.explanation}</div>
-                      </div>
+                      <p className="font-semibold text-slate-800">{q.stem}</p>
                     </div>
                   ))}
                 </div>
               )}
 
-              {/* Tab 3: Essay Prompt Preview */}
               {activePreviewTab === 'essay' && (
-                <div className="p-4 bg-slate-50 border border-slate-200 rounded-2xl space-y-3 text-xs">
-                  <div className="flex items-center justify-between">
-                    <span className="font-black text-slate-900">Phần II: Viết Đoạn Văn Nghị Luận (3.0 Điểm)</span>
-                    <span className="text-[11px] text-orange-700 bg-orange-50 px-2 py-0.5 rounded-md border border-orange-200 font-bold">
-                      Dung lượng: ~200 chữ
-                    </span>
-                  </div>
-                  <div className="p-3 bg-white rounded-xl border border-slate-200 text-slate-800 font-medium">
-                    {parsedExam.essayPrompt.prompt}
-                  </div>
-                  <div className="space-y-1.5 pt-1">
-                    <strong className="text-slate-700 font-bold block">Rubric Tiêu Chí Chấm Điểm (GV chấm sau):</strong>
-                    <div className="grid grid-cols-2 gap-2 text-[11px]">
-                      {parsedExam.essayPrompt.rubric.map((r, i) => (
-                        <div key={r.id} className="p-2 bg-white rounded-xl border border-slate-200">
-                          <div className="flex justify-between font-bold text-slate-800">
-                            <span>{i + 1}. {r.criteriaName}</span>
-                            <span className="text-[#1E3A8A]">+{r.maxScore}đ</span>
-                          </div>
-                          <p className="text-[10px] text-slate-500 mt-0.5">{r.description}</p>
-                        </div>
-                      ))}
-                    </div>
-                  </div>
+                <div className="p-4 bg-orange-50/60 rounded-2xl border border-orange-200 space-y-2 text-xs">
+                  <h4 className="font-black text-[#EA580C]">Yêu cầu đề viết luận (Dạng 4 - 30.0 Điểm):</h4>
+                  <p className="text-slate-800 leading-relaxed font-semibold">{parsedExam.essayPrompt.prompt}</p>
                 </div>
               )}
             </div>
           )}
         </div>
 
-        {/* Footer Actions */}
+        {/* Footer */}
         <div className="p-4 bg-slate-50 border-t border-slate-200 flex items-center justify-between">
           <button
             type="button"
             onClick={onClose}
             className="px-4 py-2 bg-slate-200 hover:bg-slate-300 text-slate-700 rounded-xl text-xs font-bold transition-colors cursor-pointer"
           >
-            Hủy Bỏ
+            Đóng
           </button>
 
-          {parsedExam && (
+          {!parsedExam ? (
             <button
               type="button"
-              onClick={handleConfirmAndSave}
-              className="px-6 py-2.5 bg-[#EA580C] hover:bg-[#C2410C] text-white rounded-xl text-xs font-black shadow-md transition-all flex items-center gap-2 cursor-pointer hover:scale-[1.02] active:scale-95"
+              onClick={handleProcessFile}
+              disabled={isProcessing || (!selectedFile && !rawTextContent.trim())}
+              className="px-6 py-2.5 bg-[#1E3A8A] hover:bg-[#1E40AF] disabled:bg-slate-300 text-white rounded-xl text-xs font-black shadow-md transition-all flex items-center gap-2 cursor-pointer"
             >
-              <Check className="w-4 h-4" />
-              <span>Lưu & Phát Hành Đề Ngữ Văn Vào Hệ Thống</span>
+              <Sparkles className="w-4 h-4 text-amber-300" />
+              <span>Bắt Đầu Bóc Tách Đề Thi 150 Điểm</span>
             </button>
+          ) : (
+            <div className="flex items-center gap-2">
+              <button
+                type="button"
+                onClick={() => setParsedExam(null)}
+                className="px-4 py-2 bg-slate-200 hover:bg-slate-300 text-slate-700 rounded-xl text-xs font-bold transition-colors cursor-pointer"
+              >
+                Nhập Lại File Khác
+              </button>
+              <button
+                type="button"
+                onClick={handleConfirmSave}
+                className="px-6 py-2.5 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl text-xs font-black shadow-md transition-all flex items-center gap-2 cursor-pointer"
+              >
+                <Check className="w-4 h-4" />
+                <span>Lưu & Phát Hành Vào Thư Viện Đề Thi</span>
+              </button>
+            </div>
           )}
         </div>
       </div>

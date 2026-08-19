@@ -1,7 +1,7 @@
 import { Exam, ExamSubmission, LiteratureQuestion, QuestionGradingDetail } from '../types/vsat';
 
 /**
- * Calculates instant MCQ scoring for Literature Reading section (7.0 points)
+ * Calculates instant MCQ scoring for Literature Reading section
  */
 export function calculateInstantMcqScore(
   exam: Exam,
@@ -19,7 +19,8 @@ export function calculateInstantMcqScore(
   exam.questions.forEach((q) => {
     const studentChoice = userMcqAnswers[q.id] || '';
     const isCorrect = studentChoice === q.correctOption;
-    const pts = isCorrect ? (q.points || 1.0) : 0;
+    const maxPts = q.points || 6.0;
+    const pts = isCorrect ? maxPts : 0;
 
     if (isCorrect) {
       correctCount += 1;
@@ -28,10 +29,12 @@ export function calculateInstantMcqScore(
 
     mcqDetails[q.id] = {
       questionId: q.id,
+      questionType: q.type,
       chosenOption: studentChoice,
       correctOption: q.correctOption,
       isCorrect: isCorrect,
       pointsEarned: pts,
+      maxPoints: maxPts,
       explanation: q.explanation,
       appliedTheory: q.appliedTheory,
       praiseMessage: q.praiseMessage,
@@ -39,7 +42,7 @@ export function calculateInstantMcqScore(
   });
 
   return {
-    mcqScore: Number(earnedPoints.toFixed(2)),
+    mcqScore: Number(earnedPoints.toFixed(1)),
     correctCount,
     totalQuestions: exam.questions.length,
     mcqDetails,

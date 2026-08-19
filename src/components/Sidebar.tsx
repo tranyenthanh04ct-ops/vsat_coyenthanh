@@ -190,7 +190,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
             }`}
           >
             <HelpCircle className="w-4 h-4 text-amber-300" />
-            <span>Cấu Trúc Đề Môn Ngữ Văn</span>
+            <span>Cấu Trúc V-SAT Ngữ Văn</span>
           </button>
         </div>
       </nav>

@@ -11,9 +11,22 @@ import {
   Feather,
   Lightbulb,
   CheckCircle2,
-  AlertTriangle
+  AlertTriangle,
+  Shuffle,
+  Table,
+  ListChecks,
+  Copy,
+  Info
 } from 'lucide-react';
-import { Exam, LiteratureQuestion, LiteratureOption, EssayRubricCriteria } from '../../types/vsat';
+import { 
+  Exam, 
+  LiteratureQuestion, 
+  LiteratureOption, 
+  EssayRubricCriteria,
+  QuestionType,
+  TrueFalseSubItem,
+  MatchingItem
+} from '../../types/vsat';
 
 interface ExamEditorModalProps {
   isOpen: boolean;
@@ -32,7 +45,7 @@ export const ExamEditorModal: React.FC<ExamEditorModalProps> = ({
   initialExam,
   currentTeacherName,
 }) => {
-  const [activeTab, setActiveTab] = useState<'info_passage' | 'mcq' | 'essay'>('info_passage');
+  const [activeTab, setActiveTab] = useState<'info_passage' | 'questions' | 'essay'>('info_passage');
   const [showDeleteConfirm, setShowDeleteConfirm] = useState(false);
 
   // Exam info & Reading passage
@@ -41,18 +54,18 @@ export const ExamEditorModal: React.FC<ExamEditorModalProps> = ({
   const [durationMinutes, setDurationMinutes] = useState<number>(60);
   const [passageTitle, setPassageTitle] = useState<string>('');
   const [passageAuthor, setPassageAuthor] = useState<string>('');
-  const [passageGenre, setPassageGenre] = useState<any>('Nghị luận xã hội');
+  const [passageGenre, setPassageGenre] = useState<string>('Nghị luận xã hội');
   const [passageSource, setPassageSource] = useState<string>('');
   const [passageContent, setPassageContent] = useState<string>('');
 
-  // Multiple Choice Questions
+  // Questions (Dạng 1, 2, 3)
   const [questions, setQuestions] = useState<LiteratureQuestion[]>([]);
 
-  // Essay Prompt
+  // Essay Prompt (Dạng 4: 30đ)
   const [essayPrompt, setEssayPrompt] = useState<string>('');
   const [essaySampleGuide, setEssaySampleGuide] = useState<string>('');
 
-  // Synchronize state when initialExam changes or modal opens
+  // Synchronize state
   useEffect(() => {
     if (isOpen) {
       setShowDeleteConfirm(false);
@@ -66,128 +79,212 @@ export const ExamEditorModal: React.FC<ExamEditorModalProps> = ({
         setPassageSource(initialExam.readingPassage.source || '');
         setPassageContent(initialExam.readingPassage.content || '');
         setQuestions(initialExam.questions || []);
-        setEssayPrompt(initialExam.essayPrompt.prompt || '');
-        setEssaySampleGuide(initialExam.essayPrompt.sampleGuide || '');
+        setEssayPrompt(initialExam.essayPrompt?.prompt || '');
+        setEssaySampleGuide(initialExam.essayPrompt?.sampleGuide || '');
       } else {
-        // Defaults for new exam
-        setExamTitle('Đề Khảo Sát Đọc Hiểu & Viết Đoạn Văn Môn Ngữ Văn');
-        setExamCode(`VAN-2026-${Math.floor(100 + Math.random() * 900)}`);
+        // Defaults for new 150-point exam
+        setExamTitle('Đề Thi Đánh Giá Năng Lực V-SAT Môn Ngữ Văn Mới');
+        setExamCode(`VSAT-VAN-${Math.floor(1000 + Math.random() * 9000)}`);
         setDurationMinutes(60);
         setPassageTitle('Trích đoạn văn bản đọc hiểu');
         setPassageAuthor('Tác giả');
         setPassageGenre('Nghị luận xã hội');
-        setPassageSource('Tuyển tập văn học');
+        setPassageSource('Tuyển tập Văn học');
         setPassageContent(`Có những bài học chỉ thời gian mới có thể dạy cho chúng ta. Hãy sống trọn vẹn từng ngày, yêu thương và cống hiến hết mình cho cuộc đời này...`);
+        
+        // Sample questions for each type
         setQuestions([
           {
-            id: `q_${Date.now()}_1`,
+            id: `q_tf_${Date.now()}`,
             questionNumber: 1,
-            stem: 'Xác định phương thức biểu đạt chính của đoạn trích trên:',
-            options: [
-              { id: 'A', text: 'Phương thức Tự sự' },
-              { id: 'B', text: 'Phương thức Biểu cảm' },
-              { id: 'C', text: 'Phương thức Nghị luận' },
-              { id: 'D', text: 'Phương thức Thuyết minh' }
+            type: 'TRUE_FALSE',
+            stem: 'Dựa vào đoạn trích trên, hãy xác định tính Đúng/Sai của các nhận định dưới đây:',
+            points: 6.0,
+            trueFalseItems: [
+              { id: 'a', statement: 'Văn bản thuộc phong cách ngôn ngữ chính luận.', correctValue: true },
+              { id: 'b', statement: 'Phương thức biểu đạt chính là Thuyết minh khoa học.', correctValue: false },
+              { id: 'c', statement: 'Tác giả khẳng định giá trị của lòng yêu thương và cống hiến.', correctValue: true },
+              { id: 'd', statement: 'Văn bản khuyên con người nên sống vị kỷ.', correctValue: false }
             ],
-            correctOption: 'C',
-            explanation: 'Đoạn trích bàn luận bằng các luận điểm, lí lẽ để thuyết phục người đọc.',
-            appliedTheory: '📖 Lý thuyết vận dụng: Phương thức Nghị luận dùng lí lẽ, dẫn chứng nhằm làm sáng tỏ một quan điểm sống.',
-            praiseMessage: '🎉 Xuất sắc! Bạn đã nhận diện phương thức biểu đạt rất chuẩn xác.',
-            points: 1.0
+            explanation: 'Văn bản nghị luận xã hội giàu tính biểu cảm và thông điệp nhân văn.',
+            appliedTheory: '📖 Lý thuyết vận dụng: Xác định phong cách ngôn ngữ và phương thức biểu đạt.',
+            praiseMessage: '🎉 Rất tốt! Bạn làm chủ kiến thức Đọc hiểu rất chắc.'
           },
           {
-            id: `q_${Date.now()}_2`,
+            id: `q_match_${Date.now()}`,
             questionNumber: 2,
-            stem: 'Nêu nội dung chính của văn bản đọc hiểu trên:',
-            options: [
-              { id: 'A', text: 'Khuyên con người trân trọng thời gian và sống có ý nghĩa' },
-              { id: 'B', text: 'Mô tả vẻ đẹp của thiên nhiên bốn mùa' },
-              { id: 'C', text: 'Phê phán lối sống vội vã' },
-              { id: 'D', text: 'Tôn vinh thành công trong sự nghiệp' }
+            type: 'MATCHING',
+            stem: 'Hãy ghép mỗi từ ngữ / hình ảnh ở Cột I với ý nghĩa tương ứng ở Cột II:',
+            points: 6.0,
+            leftColumn: [
+              { id: '1', text: 'Thời gian' },
+              { id: '2', text: 'Cống hiến' },
+              { id: '3', text: 'Yêu thương' },
+              { id: '4', text: 'Sống trọn vẹn' }
             ],
-            correctOption: 'A',
-            explanation: 'Toàn văn bản xoay quanh thông điệp trân trọng từng khoảnh khắc cuộc đời.',
-            appliedTheory: '📖 Lý thuyết vận dụng: Nội dung chính là tư tưởng chủ đạo bao trùm toàn bộ các câu chữ trong văn bản.',
-            praiseMessage: '✨ Rất tốt! Bạn nắm bắt ý nghĩa toàn văn rất nhạy bén.',
-            points: 1.0
+            rightColumn: [
+              { id: 'A', text: 'Giá trị gắn kết tâm hồn con người' },
+              { id: 'B', text: 'Thước đo của sự trưởng thành và trải nghiệm' },
+              { id: 'C', text: 'Ý thức trách nhiệm và sự sẻ chia vô tư' },
+              { id: 'D', text: 'Thái độ sống tích cực, hết mình từng khoảnh khắc' },
+              { id: 'E', text: 'Sự lãng phí tuổi trẻ' }
+            ],
+            correctPairs: {
+              '1': 'B',
+              '2': 'C',
+              '3': 'A',
+              '4': 'D'
+            },
+            explanation: 'Thời gian (B), Cống hiến (C), Yêu thương (A), Sống trọn vẹn (D).',
+            appliedTheory: '📖 Lý thuyết vận dụng: Phép đối chiếu ngữ nghĩa tương đồng.',
+            praiseMessage: '🌟 Tuyệt vời! Bạn ghép các cặp từ ngữ rất chính xác.'
+          },
+          {
+            id: `q_mcq_${Date.now()}`,
+            questionNumber: 3,
+            type: 'MCQ_GROUP',
+            stem: 'Thông điệp sâu sắc nhất mà tác giả muốn gửi gắm qua văn bản là gì?',
+            points: 6.0,
+            options: [
+              { id: 'A', text: 'Sống vị kỷ để bảo vệ bản thân' },
+              { id: 'B', text: 'Trân trọng thời gian, sống yêu thương và cống hiến hết mình' },
+              { id: 'C', text: 'Xa lánh cuộc đời để tìm kiếm sự bình yên' },
+              { id: 'D', text: 'Chỉ tập trung vào công việc kiếm tiền' }
+            ],
+            correctOption: 'B',
+            explanation: 'Văn bản kêu gọi thái độ sống tích cực, yêu thương và cống hiến.',
+            appliedTheory: '📖 Lý thuyết vận dụng: Khái quát tư tưởng chủ đạo của văn bản đọc hiểu.',
+            praiseMessage: '🏆 Xuất sắc!'
           }
         ]);
-        setEssayPrompt('Từ nội dung đoạn trích ở phần Đọc hiểu, anh/chị hãy viết một đoạn văn (khoảng 200 chữ) trình bày suy nghĩ về ý nghĩa của việc trân trọng thời gian đối với người trẻ.');
-        setEssaySampleGuide('Mở đoạn nêu vấn đề (0.5đ); Thân đoạn giải thích, phân tích dẫn chứng, phản biện (1.75đ); Kết đoạn liên hệ bản thân (0.75đ).');
+
+        setEssayPrompt('Từ nội dung đoạn trích ở phần Đọc hiểu, anh/chị hãy viết một bài văn/đoạn văn nghị luận (khoảng 200 - 300 chữ) bàn về ý nghĩa của việc sống cống hiến và yêu thương trong xã hội hiện đại.');
+        setEssaySampleGuide('Mở bài (5đ); Thân bài giải thích, dẫn chứng thực tế (12.5đ); Rút ra bài học hành động (5đ); Sáng tạo và chính tả (7.5đ).');
       }
     }
   }, [isOpen, initialExam]);
 
-  if (!isOpen) return null;
+  // Handlers for Questions
+  const handleAddQuestion = (type: QuestionType = 'TRUE_FALSE') => {
+    const nextNumber = questions.length + 1;
+    let newQ: LiteratureQuestion;
 
-  const handleAddQuestion = () => {
-    const nextNum = questions.length + 1;
-    const newQ: LiteratureQuestion = {
-      id: `q_${Date.now()}_${nextNum}`,
-      questionNumber: nextNum,
-      stem: `Câu ${nextNum}: Nhập nội dung câu hỏi đọc hiểu / Tiếng Việt tại đây...`,
-      options: [
-        { id: 'A', text: 'Phương án A' },
-        { id: 'B', text: 'Phương án B' },
-        { id: 'C', text: 'Phương án C' },
-        { id: 'D', text: 'Phương án D' }
-      ],
-      correctOption: 'A',
-      explanation: 'Giải thích chi tiết vì sao phương án A đúng...',
-      appliedTheory: '📖 Lý thuyết vận dụng: Ghi chú kiến thức trọng tâm cần nhớ cho câu hỏi này...',
-      praiseMessage: '🎉 Rất tốt! Bạn đã trả lời hoàn toàn chính xác.',
-      points: 1.0
-    };
+    if (type === 'TRUE_FALSE') {
+      newQ = {
+        id: `q_tf_${Date.now()}`,
+        questionNumber: nextNumber,
+        type: 'TRUE_FALSE',
+        stem: 'Dựa vào ngữ liệu đọc hiểu, hãy xác định tính Đúng/Sai của các nhận định sau:',
+        points: 6.0,
+        trueFalseItems: [
+          { id: 'a', statement: 'Nhận định 1 về nội dung hoặc nghệ thuật của văn bản.', correctValue: true },
+          { id: 'b', statement: 'Nhận định 2 về biện pháp tu từ được sử dụng.', correctValue: false },
+          { id: 'c', statement: 'Nhận định 3 về cảm xúc và thái độ của tác giả.', correctValue: true },
+          { id: 'd', statement: 'Nhận định 4 về thông điệp tư tưởng tác phẩm.', correctValue: false }
+        ],
+        explanation: 'Giải thích chi tiết các mệnh đề đúng/sai.',
+        appliedTheory: '📖 Lý thuyết vận dụng trọng tâm của câu hỏi.',
+        praiseMessage: '🎉 Xuất sắc! Bạn đã chọn rất chính xác.'
+      };
+    } else if (type === 'MATCHING') {
+      newQ = {
+        id: `q_match_${Date.now()}`,
+        questionNumber: nextNumber,
+        type: 'MATCHING',
+        stem: 'Hãy ghép mỗi mục ở Cột I với phương án tương ứng ở Cột II:',
+        points: 6.0,
+        leftColumn: [
+          { id: '1', text: 'Mục 1 bên trái' },
+          { id: '2', text: 'Mục 2 bên trái' },
+          { id: '3', text: 'Mục 3 bên trái' },
+          { id: '4', text: 'Mục 4 bên trái' }
+        ],
+        rightColumn: [
+          { id: 'A', text: 'Phương án A bên phải' },
+          { id: 'B', text: 'Phương án B bên phải' },
+          { id: 'C', text: 'Phương án C bên phải' },
+          { id: 'D', text: 'Phương án D bên phải' },
+          { id: 'E', text: 'Phương án E (nhiễu)' }
+        ],
+        correctPairs: {
+          '1': 'A',
+          '2': 'B',
+          '3': 'C',
+          '4': 'D'
+        },
+        explanation: 'Giải thích logic ghép cặp đối chiếu.',
+        appliedTheory: '📖 Lý thuyết vận dụng ghép hợp.',
+        praiseMessage: '🌟 Ghép đôi hoàn hảo!'
+      };
+    } else {
+      newQ = {
+        id: `q_mcq_${Date.now()}`,
+        questionNumber: nextNumber,
+        type: 'MCQ_GROUP',
+        stem: 'Nội dung câu hỏi trắc nghiệm 4 lựa chọn:',
+        points: 6.0,
+        options: [
+          { id: 'A', text: 'Phương án lựa chọn A' },
+          { id: 'B', text: 'Phương án lựa chọn B' },
+          { id: 'C', text: 'Phương án lựa chọn C' },
+          { id: 'D', text: 'Phương án lựa chọn D' }
+        ],
+        correctOption: 'A',
+        explanation: 'Lời giải thích chi tiết cho đáp án đúng.',
+        appliedTheory: '📖 Lý thuyết vận dụng / Quy tắc tiếng Việt liên quan.',
+        praiseMessage: '🎉 Chính xác!'
+      };
+    }
+
     setQuestions([...questions, newQ]);
   };
 
-  const handleRemoveQuestion = (idx: number) => {
-    if (questions.length <= 1) return;
-    const updated = questions.filter((_, i) => i !== idx).map((q, i) => ({
-      ...q,
-      questionNumber: i + 1
-    }));
-    setQuestions(updated);
+  const handleDeleteQuestion = (index: number) => {
+    const updated = questions.filter((_, i) => i !== index);
+    const renumbered = updated.map((q, i) => ({ ...q, questionNumber: i + 1 }));
+    setQuestions(renumbered);
   };
 
-  const handleUpdateQuestion = (idx: number, field: keyof LiteratureQuestion, value: any) => {
-    const updated = [...questions];
-    updated[idx] = { ...updated[idx], [field]: value };
-    setQuestions(updated);
+  const handleUpdateQuestion = (index: number, updatedQ: LiteratureQuestion) => {
+    const copy = [...questions];
+    copy[index] = updatedQ;
+    setQuestions(copy);
   };
 
-  const handleUpdateOption = (qIdx: number, optId: 'A' | 'B' | 'C' | 'D', text: string) => {
-    const updated = [...questions];
-    updated[qIdx].options = updated[qIdx].options.map(opt => 
-      opt.id === optId ? { ...opt, text } : opt
-    );
-    setQuestions(updated);
-  };
+  // Save Exam
+  const handleSaveExam = () => {
+    if (!examTitle.trim()) {
+      alert('Vui lòng nhập tên đề thi!');
+      return;
+    }
+    if (!passageContent.trim()) {
+      alert('Vui lòng nhập nội dung ngữ liệu đọc hiểu!');
+      return;
+    }
 
-  const handleSubmit = (e: React.FormEvent) => {
-    e.preventDefault();
+    const calculatedTotalMcqPoints = questions.reduce((sum, q) => sum + (q.points || 6.0), 0);
 
-    const finalExam: Exam = {
+    const savedExam: Exam = {
       id: initialExam?.id || `exam_van_${Date.now()}`,
-      code: examCode.trim() || `VAN-2026-${Math.floor(100 + Math.random() * 900)}`,
-      title: examTitle.trim() || 'Đề Khảo Sát Môn Ngữ Văn',
+      code: examCode.trim() || `VSAT-VAN-${Date.now()}`,
+      title: examTitle.trim(),
       subject: 'Ngữ văn',
-      description: `Đề thi Đọc hiểu và Viết đoạn văn do ${currentTeacherName} trực tiếp biên soạn.`,
-      durationMinutes: Number(durationMinutes) || 60,
-      totalPoints: 10.0,
-      mcqPoints: questions.reduce((sum, q) => sum + (q.points || 1.0), 0),
-      essayPoints: 3.0,
+      description: initialExam?.description || 'Đề thi V-SAT môn Ngữ văn chuẩn hóa 150 điểm.',
+      durationMinutes: durationMinutes || 60,
+      totalPoints: 150.0,
+      mcqPoints: calculatedTotalMcqPoints || 120.0,
+      essayPoints: 30.0,
       createdBy: initialExam?.createdBy || currentTeacherName,
-      teacherCode: initialExam?.teacherCode || 'GV-VAN-ME',
-      createdAt: initialExam?.createdAt || new Date().toISOString().replace('T', ' ').substring(0, 16),
-      updatedAt: new Date().toISOString().replace('T', ' ').substring(0, 16),
-      status: 'PUBLISHED',
+      teacherCode: initialExam?.teacherCode || 'GV-VAN-2026',
+      createdAt: initialExam?.createdAt || new Date().toISOString(),
+      updatedAt: new Date().toISOString(),
+      status: initialExam?.status || 'PUBLISHED',
 
       readingPassage: {
         title: passageTitle.trim(),
         author: passageAuthor.trim(),
-        source: passageSource.trim(),
         genre: passageGenre,
+        source: passageSource.trim(),
         content: passageContent.trim()
       },
 
@@ -197,68 +294,50 @@ export const ExamEditorModal: React.FC<ExamEditorModalProps> = ({
         id: initialExam?.essayPrompt?.id || `essay_${Date.now()}`,
         questionNumber: questions.length + 1,
         prompt: essayPrompt.trim(),
-        maxScore: 3.0,
-        minWords: 150,
-        maxWords: 250,
-        sampleGuide: essaySampleGuide,
+        maxScore: 30.0,
+        minWords: 180,
+        maxWords: 350,
+        sampleGuide: essaySampleGuide.trim(),
         rubric: [
-          {
-            id: 'c1',
-            criteriaName: 'Đảm bảo cấu trúc đoạn văn 200 chữ',
-            maxScore: 0.5,
-            description: 'Đủ mở đoạn, thân đoạn, kết đoạn trong một đoạn duy nhất.'
-          },
-          {
-            id: 'c2',
-            criteriaName: 'Xác định đúng vấn đề nghị luận',
-            maxScore: 0.5,
-            description: 'Bám sát trọng tâm yêu cầu đề bài.'
-          },
-          {
-            id: 'c3',
-            criteriaName: 'Triển khai luận điểm & Dẫn chứng',
-            maxScore: 1.25,
-            description: 'Lí lẽ thuyết phục, dẫn chứng thực tế sinh động.'
-          },
-          {
-            id: 'c4',
-            criteriaName: 'Chính tả, ngữ pháp & Sáng tạo',
-            maxScore: 0.75,
-            description: 'Không mắc lỗi chính tả, câu văn giàu hình ảnh và sáng tạo.'
-          }
+          { id: 'c1', criteriaName: 'Cấu trúc bài/đoạn văn nghị luận', maxScore: 5.0, description: 'Bố cục mở - thân - kết rõ ràng' },
+          { id: 'c2', criteriaName: 'Xác định đúng vấn đề nghị luận', maxScore: 5.0, description: 'Đúng trọng tâm yêu cầu đề bài' },
+          { id: 'c3', criteriaName: 'Luận điểm, lí lẽ & Dẫn chứng', maxScore: 12.5, description: 'Lập luận sắc bén, dẫn chứng sinh động' },
+          { id: 'c4', criteriaName: 'Chính tả, ngữ pháp & Sáng tạo', maxScore: 7.5, description: 'Diễn đạt lưu loát, giàu hình ảnh' }
         ]
       },
 
       passcodes: initialExam?.passcodes || [
         {
-          id: `pc_${Date.now()}`,
-          code: `VAN-CODE-${Math.floor(1000 + Math.random() * 9000)}`,
-          createdAt: new Date().toISOString().replace('T', ' ').substring(0, 16),
+          id: `pc_${Date.now()}_1`,
+          code: `VSAT-2026-CODE-${Math.floor(1000 + Math.random() * 9000)}`,
+          createdAt: new Date().toISOString(),
           isUsed: false,
-          note: 'Mật khẩu khởi tạo'
+          note: 'Mật khẩu ca thi mặc định'
         }
       ]
     };
 
-    onSave(finalExam);
+    onSave(savedExam);
     onClose();
   };
 
+  if (!isOpen) return null;
+
   return (
     <div className="fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4 sm:p-6 overflow-y-auto animate-in fade-in">
-      <div className="bg-white rounded-3xl max-w-4xl w-full border border-slate-200 shadow-2xl overflow-hidden flex flex-col max-h-[92vh]">
-        {/* Header */}
+      <div className="bg-white rounded-3xl max-w-5xl w-full border border-slate-200 shadow-2xl overflow-hidden flex flex-col max-h-[92vh]">
+        {/* Modal Header */}
         <div className="p-5 sm:p-6 bg-gradient-to-r from-[#1E3A8A] via-[#1D4ED8] to-[#EA580C] text-white flex items-center justify-between">
           <div className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-2xl bg-white/20 backdrop-blur-md flex items-center justify-center">
+            <div className="w-10 h-10 rounded-2xl bg-white/20 backdrop-blur-md flex items-center justify-center font-black">
               <Feather className="w-5 h-5 text-amber-300" />
             </div>
             <div>
-              <h2 className="text-lg font-black tracking-tight text-white flex items-center gap-2">
-                {initialExam ? 'Chỉnh Sửa Đề Thi Môn Ngữ Văn' : 'Soạn Thảo Đề Thi Môn Ngữ Văn Thủ Công'}
+              <h2 className="text-lg font-black tracking-tight text-white">
+                {initialExam ? 'Chỉnh Sửa Đề Thi V-SAT Môn Ngữ Văn' : 'Soạn Thảo Đề Thi V-SAT Môn Ngữ Văn Mới'}
               </h2>
               <p className="text-xs text-blue-100">
-                Thiết lập Ngữ liệu Đọc hiểu, Trắc nghiệm kèm Lý thuyết vận dụng và Đề bài viết đoạn văn 200 chữ.
+                Thang điểm chuẩn 150 điểm • Hỗ trợ 04 dạng câu hỏi khảo thí
               </p>
             </div>
           </div>
@@ -272,14 +351,13 @@ export const ExamEditorModal: React.FC<ExamEditorModalProps> = ({
         </div>
 
         {/* Tab Navigation */}
-        <div className="flex border-b border-slate-200 bg-slate-50 px-6 pt-3 gap-2">
+        <div className="flex border-b border-slate-200 px-6 bg-slate-50 gap-4">
           <button
-            type="button"
             onClick={() => setActiveTab('info_passage')}
-            className={`pb-3 px-4 text-xs font-bold transition-all border-b-2 flex items-center gap-2 cursor-pointer ${
+            className={`py-3 text-xs font-black transition-all flex items-center gap-2 border-b-2 cursor-pointer ${
               activeTab === 'info_passage'
                 ? 'border-[#1E3A8A] text-[#1E3A8A]'
-                : 'border-transparent text-slate-500 hover:text-slate-700'
+                : 'border-transparent text-slate-500 hover:text-slate-800'
             }`}
           >
             <BookOpen className="w-4 h-4" />
@@ -287,374 +365,486 @@ export const ExamEditorModal: React.FC<ExamEditorModalProps> = ({
           </button>
 
           <button
-            type="button"
-            onClick={() => setActiveTab('mcq')}
-            className={`pb-3 px-4 text-xs font-bold transition-all border-b-2 flex items-center gap-2 cursor-pointer ${
-              activeTab === 'mcq'
+            onClick={() => setActiveTab('questions')}
+            className={`py-3 text-xs font-black transition-all flex items-center gap-2 border-b-2 cursor-pointer ${
+              activeTab === 'questions'
                 ? 'border-[#1E3A8A] text-[#1E3A8A]'
-                : 'border-transparent text-slate-500 hover:text-slate-700'
+                : 'border-transparent text-slate-500 hover:text-slate-800'
             }`}
           >
-            <Sparkles className="w-4 h-4" />
-            <span>2. Trắc Nghiệm ({questions.length} câu - 7.0đ)</span>
+            <Layers className="w-4 h-4" />
+            <span>2. Danh Sách Câu Hỏi Trắc Nghiệm ({questions.length} câu)</span>
           </button>
 
           <button
-            type="button"
             onClick={() => setActiveTab('essay')}
-            className={`pb-3 px-4 text-xs font-bold transition-all border-b-2 flex items-center gap-2 cursor-pointer ${
+            className={`py-3 text-xs font-black transition-all flex items-center gap-2 border-b-2 cursor-pointer ${
               activeTab === 'essay'
-                ? 'border-[#1E3A8A] text-[#1E3A8A]'
-                : 'border-transparent text-slate-500 hover:text-slate-700'
+                ? 'border-[#EA580C] text-[#EA580C]'
+                : 'border-transparent text-slate-500 hover:text-slate-800'
             }`}
           >
             <Feather className="w-4 h-4" />
-            <span>3. Đoạn Văn 200 Chữ (3.0đ)</span>
+            <span>3. Đề Viết Luận (Dạng 4: 30đ)</span>
           </button>
         </div>
 
-        {/* Form Body */}
-        <form onSubmit={handleSubmit} className="flex-1 overflow-y-auto p-6 space-y-6">
-          {/* TAB 1: INFO & READING PASSAGE */}
+        {/* Modal Body */}
+        <div className="p-6 overflow-y-auto flex-1 space-y-6">
+          {/* TAB 1: THÔNG TIN & NGỮ LIỆU ĐỌC HIỂU */}
           {activeTab === 'info_passage' && (
-            <div className="space-y-4">
+            <div className="space-y-5">
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-                <div className="sm:col-span-2 space-y-1">
-                  <label className="block text-xs font-bold uppercase text-slate-700">
-                    Tên Đề Thi <span className="text-red-500">*</span>
-                  </label>
+                <div className="sm:col-span-2 space-y-1.5">
+                  <label className="text-xs font-black uppercase text-slate-700">Tên Đề Thi:</label>
                   <input
                     type="text"
-                    required
                     value={examTitle}
                     onChange={(e) => setExamTitle(e.target.value)}
-                    placeholder="Ví dụ: Đề Khảo Sát Đọc Hiểu: Lòng Thấu Cảm & Tình Yêu Quê Hương"
-                    className="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-2xl text-xs font-semibold text-slate-800 focus:bg-white focus:border-[#1E3A8A] focus:outline-hidden"
+                    placeholder="VD: Đề Khảo Sát Năng Lực V-SAT Môn Ngữ Văn..."
+                    className="w-full p-3 bg-slate-50 border border-slate-300 rounded-xl text-xs font-bold text-slate-900 focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#1E3A8A]"
                   />
                 </div>
 
-                <div className="space-y-1">
-                  <label className="block text-xs font-bold uppercase text-slate-700">
-                    Mã Đề Thi <span className="text-red-500">*</span>
-                  </label>
+                <div className="space-y-1.5">
+                  <label className="text-xs font-black uppercase text-slate-700">Mã Đề Thi:</label>
                   <input
                     type="text"
-                    required
                     value={examCode}
                     onChange={(e) => setExamCode(e.target.value)}
-                    placeholder="Ví dụ: VAN-2026-01"
-                    className="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-2xl text-xs font-bold font-mono text-slate-800 uppercase focus:bg-white focus:border-[#1E3A8A] focus:outline-hidden"
+                    placeholder="VD: VSAT-VAN-2026"
+                    className="w-full p-3 bg-slate-50 border border-slate-300 rounded-xl text-xs font-mono font-bold text-slate-900 focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#1E3A8A]"
                   />
                 </div>
               </div>
 
-              <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-                <div className="space-y-1">
-                  <label className="block text-xs font-bold uppercase text-slate-700">
-                    Thời Lượng Làm Bài (Phút)
-                  </label>
-                  <input
-                    type="number"
-                    min={15}
-                    max={180}
-                    value={durationMinutes}
-                    onChange={(e) => setDurationMinutes(Number(e.target.value))}
-                    className="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-2xl text-xs font-semibold text-slate-800 focus:bg-white focus:border-[#1E3A8A] focus:outline-hidden"
-                  />
+              {/* Ngữ Liệu Đọc Hiểu */}
+              <div className="p-5 bg-blue-50/50 rounded-3xl border border-blue-200/80 space-y-4">
+                <div className="flex items-center gap-2">
+                  <BookOpen className="w-4 h-4 text-[#1E3A8A]" />
+                  <h3 className="text-xs font-black uppercase text-[#1E3A8A]">
+                    Ngữ Liệu Đọc Hiểu Môn Ngữ Văn
+                  </h3>
                 </div>
 
-                <div className="space-y-1">
-                  <label className="block text-xs font-bold uppercase text-slate-700">
-                    Tên Văn Bản / Trích Đoạn
-                  </label>
+                <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
                   <input
                     type="text"
                     value={passageTitle}
                     onChange={(e) => setPassageTitle(e.target.value)}
-                    placeholder="Ví dụ: Lời của cây và đất"
-                    className="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-2xl text-xs font-semibold text-slate-800 focus:bg-white focus:border-[#1E3A8A] focus:outline-hidden"
+                    placeholder="Tên văn bản / Trích đoạn..."
+                    className="p-2.5 bg-white border border-slate-300 rounded-xl text-xs font-semibold"
                   />
-                </div>
-
-                <div className="space-y-1">
-                  <label className="block text-xs font-bold uppercase text-slate-700">
-                    Tác Giả & Nguồn
-                  </label>
                   <input
                     type="text"
                     value={passageAuthor}
                     onChange={(e) => setPassageAuthor(e.target.value)}
-                    placeholder="Ví dụ: Nguyễn Khoa Điềm"
-                    className="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-2xl text-xs font-semibold text-slate-800 focus:bg-white focus:border-[#1E3A8A] focus:outline-hidden"
+                    placeholder="Tên tác giả..."
+                    className="p-2.5 bg-white border border-slate-300 rounded-xl text-xs font-semibold"
+                  />
+                  <select
+                    value={passageGenre}
+                    onChange={(e) => setPassageGenre(e.target.value)}
+                    className="p-2.5 bg-white border border-slate-300 rounded-xl text-xs font-semibold cursor-pointer"
+                  >
+                    <option value="Thơ">Thơ</option>
+                    <option value="Văn xuôi">Văn xuôi nghệ thuật</option>
+                    <option value="Nghị luận xã hội">Nghị luận xã hội</option>
+                    <option value="Văn bản thông tin">Văn bản thông tin</option>
+                    <option value="Kịch">Kịch</option>
+                  </select>
+                </div>
+
+                <div className="space-y-1.5">
+                  <label className="text-xs font-bold text-slate-700">Toàn văn ngữ liệu đọc hiểu:</label>
+                  <textarea
+                    rows={8}
+                    value={passageContent}
+                    onChange={(e) => setPassageContent(e.target.value)}
+                    placeholder="Dán toàn bộ nội dung ngữ liệu đọc hiểu do giáo viên biên soạn tại đây..."
+                    className="w-full p-4 bg-white border border-slate-300 rounded-2xl text-xs font-serif leading-relaxed text-slate-900 focus:outline-none focus:ring-2 focus:ring-[#1E3A8A]"
                   />
                 </div>
-              </div>
-
-              {/* Reading Passage Body */}
-              <div className="space-y-1 pt-2">
-                <div className="flex items-center justify-between">
-                  <label className="block text-xs font-bold uppercase text-slate-700">
-                    Toàn Văn Ngữ Liệu Đọc Hiểu (Văn xuôi / Thơ / Nghị luận) <span className="text-red-500">*</span>
-                  </label>
-                  <span className="text-[11px] text-slate-400 font-medium">
-                    Học sinh sẽ đọc văn bản này để trả lời trắc nghiệm và viết đoạn văn
-                  </span>
-                </div>
-                <textarea
-                  rows={8}
-                  required
-                  value={passageContent}
-                  onChange={(e) => setPassageContent(e.target.value)}
-                  placeholder="Dán toàn bộ văn bản ngữ liệu (thơ, trích đoạn truyện ngắn, bài viết nghị luận xã hội...) vào đây..."
-                  className="w-full p-4 bg-slate-50 border border-slate-200 rounded-2xl text-xs font-serif leading-relaxed text-slate-800 focus:bg-white focus:border-[#1E3A8A] focus:outline-hidden"
-                />
               </div>
             </div>
           )}
 
-          {/* TAB 2: MULTIPLE CHOICE QUESTIONS */}
-          {activeTab === 'mcq' && (
+          {/* TAB 2: CÁC DẠNG CÂU HỎI TRẮC NGHIỆM */}
+          {activeTab === 'questions' && (
             <div className="space-y-6">
-              <div className="flex items-center justify-between bg-blue-50 p-3.5 rounded-2xl border border-blue-200 text-xs text-[#1E3A8A]">
-                <div>
-                  <strong className="block font-bold">Phần I: 7 Câu Hỏi Trắc Nghiệm Đọc Hiểu & Tiếng Việt</strong>
-                  <span>Học sinh làm bài, chọn đáp án và biết điểm ngay kèm Lời giải thích, Lời khen và Lý thuyết vận dụng.</span>
+              {/* Quick Add Bar with 3 Type Selectors */}
+              <div className="p-4 bg-slate-50 rounded-2xl border border-slate-200 flex flex-col sm:flex-row items-center justify-between gap-3">
+                <div className="space-y-0.5 text-center sm:text-left">
+                  <span className="text-xs font-black text-slate-800">Thêm câu hỏi mới theo định dạng V-SAT:</span>
+                  <p className="text-[11px] text-slate-500">Mỗi câu trắc nghiệm chuẩn có thang điểm 6.0 điểm</p>
                 </div>
-                <button
-                  type="button"
-                  onClick={handleAddQuestion}
-                  className="px-3.5 py-2 bg-[#1E3A8A] hover:bg-[#1D4ED8] text-white rounded-xl font-bold flex items-center gap-1.5 shadow-xs cursor-pointer shrink-0"
-                >
-                  <Plus className="w-3.5 h-3.5" />
-                  <span>Thêm Câu Hỏi</span>
-                </button>
+
+                <div className="flex items-center gap-2 flex-wrap">
+                  <button
+                    type="button"
+                    onClick={() => handleAddQuestion('TRUE_FALSE')}
+                    className="px-3 py-2 bg-blue-100 hover:bg-blue-200 text-[#1E3A8A] rounded-xl text-xs font-bold transition-all flex items-center gap-1.5 cursor-pointer"
+                  >
+                    <Table className="w-3.5 h-3.5" />
+                    <span>+ Dạng 1: Đúng/Sai</span>
+                  </button>
+
+                  <button
+                    type="button"
+                    onClick={() => handleAddQuestion('MATCHING')}
+                    className="px-3 py-2 bg-orange-100 hover:bg-orange-200 text-[#EA580C] rounded-xl text-xs font-bold transition-all flex items-center gap-1.5 cursor-pointer"
+                  >
+                    <Shuffle className="w-3.5 h-3.5" />
+                    <span>+ Dạng 2: Ghép Hợp</span>
+                  </button>
+
+                  <button
+                    type="button"
+                    onClick={() => handleAddQuestion('MCQ_GROUP')}
+                    className="px-3 py-2 bg-emerald-100 hover:bg-emerald-200 text-emerald-800 rounded-xl text-xs font-bold transition-all flex items-center gap-1.5 cursor-pointer"
+                  >
+                    <ListChecks className="w-3.5 h-3.5" />
+                    <span>+ Dạng 3: 4 Lựa Chọn</span>
+                  </button>
+                </div>
               </div>
 
-              {questions.map((q, qIdx) => (
-                <div key={q.id || qIdx} className="p-4 sm:p-5 bg-slate-50 border border-slate-200 rounded-3xl space-y-3.5">
-                  <div className="flex items-center justify-between gap-2">
-                    <span className="px-2.5 py-1 rounded-lg bg-[#1E3A8A] text-white font-bold text-xs">
-                      Câu {qIdx + 1} ({q.points || 1.0} điểm)
-                    </span>
-                    {questions.length > 1 && (
+              {/* Question list */}
+              <div className="space-y-6">
+                {questions.map((q, idx) => (
+                  <div
+                    key={q.id}
+                    className="p-5 bg-white rounded-3xl border border-slate-200 shadow-xs space-y-4 relative"
+                  >
+                    {/* Header */}
+                    <div className="flex items-center justify-between border-b border-slate-100 pb-3">
+                      <div className="flex items-center gap-2">
+                        <span className="w-7 h-7 rounded-xl bg-[#1E3A8A] text-white font-black text-xs flex items-center justify-center">
+                          C{idx + 1}
+                        </span>
+                        <span className="text-xs font-bold px-2.5 py-0.5 rounded-full bg-slate-100 text-slate-700">
+                          {q.type === 'TRUE_FALSE' && 'Dạng 1: Đúng / Sai (6.0đ)'}
+                          {q.type === 'MATCHING' && 'Dạng 2: Ghép Hợp (6.0đ)'}
+                          {q.type === 'MCQ_GROUP' && 'Dạng 3: 4 Lựa Chọn (6.0đ)'}
+                        </span>
+                      </div>
+
                       <button
                         type="button"
-                        onClick={() => handleRemoveQuestion(qIdx)}
-                        className="p-1.5 text-rose-500 hover:bg-rose-50 rounded-lg text-xs cursor-pointer"
+                        onClick={() => handleDeleteQuestion(idx)}
+                        className="p-2 text-rose-500 hover:bg-rose-50 rounded-xl transition-colors cursor-pointer"
                         title="Xóa câu hỏi này"
                       >
                         <Trash2 className="w-4 h-4" />
                       </button>
-                    )}
-                  </div>
+                    </div>
 
-                  {/* Question Stem */}
-                  <div className="space-y-1">
-                    <label className="block text-[11px] font-bold uppercase text-slate-600">
-                      Nội dung câu hỏi
-                    </label>
-                    <textarea
-                      rows={2}
-                      required
-                      value={q.stem}
-                      onChange={(e) => handleUpdateQuestion(qIdx, 'stem', e.target.value)}
-                      placeholder="Ví dụ: Chỉ ra biện pháp tu từ được tác giả sử dụng trong câu..."
-                      className="w-full p-3 bg-white border border-slate-200 rounded-xl text-xs font-semibold text-slate-800 focus:border-[#1E3A8A] focus:outline-hidden"
-                    />
-                  </div>
+                    {/* Stem Input */}
+                    <div className="space-y-1">
+                      <label className="text-[11px] font-black uppercase text-slate-600">Nội dung câu hỏi / Mệnh đề dẫn:</label>
+                      <textarea
+                        rows={2}
+                        value={q.stem}
+                        onChange={(e) => handleUpdateQuestion(idx, { ...q, stem: e.target.value })}
+                        className="w-full p-2.5 bg-slate-50 border border-slate-300 rounded-xl text-xs font-semibold"
+                      />
+                    </div>
 
-                  {/* Options Grid */}
-                  <div className="space-y-2">
-                    <label className="block text-[11px] font-bold uppercase text-slate-600">
-                      4 Phương Án Lựa Chọn (Chọn nút tròn để đặt làm đáp án đúng)
-                    </label>
-                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-                      {q.options.map((opt) => (
-                        <div
-                          key={opt.id}
-                          className={`p-2.5 rounded-2xl border flex items-center gap-2.5 transition-all ${
-                            q.correctOption === opt.id
-                              ? 'bg-emerald-50/80 border-emerald-300 ring-2 ring-emerald-200'
-                              : 'bg-white border-slate-200'
-                          }`}
-                        >
-                          <button
-                            type="button"
-                            onClick={() => handleUpdateQuestion(qIdx, 'correctOption', opt.id)}
-                            className={`w-6 h-6 rounded-full flex items-center justify-center font-bold text-xs shrink-0 cursor-pointer ${
-                              q.correctOption === opt.id
-                                ? 'bg-emerald-600 text-white'
-                                : 'bg-slate-100 text-slate-600 hover:bg-slate-200'
-                            }`}
-                          >
-                            {opt.id}
-                          </button>
-                          <input
-                            type="text"
-                            required
-                            value={opt.text}
-                            onChange={(e) => handleUpdateOption(qIdx, opt.id, e.target.value)}
-                            placeholder={`Nội dung phương án ${opt.id}...`}
-                            className="w-full bg-transparent text-xs text-slate-800 font-medium focus:outline-hidden"
-                          />
+                    {/* DẠNG 1: 4 TIỂU MỤC ĐÚNG/SAI */}
+                    {q.type === 'TRUE_FALSE' && q.trueFalseItems && (
+                      <div className="space-y-2 pt-2 border-t border-slate-100">
+                        <span className="text-[11px] font-black uppercase text-[#1E3A8A]">4 Tiểu Mục Đúng / Sai (a, b, c, d):</span>
+                        <div className="space-y-2">
+                          {q.trueFalseItems.map((item, itemIdx) => (
+                            <div key={item.id} className="flex items-center gap-2 p-2 bg-slate-50 rounded-xl border border-slate-200">
+                              <span className="w-6 font-bold text-center text-[#1E3A8A] font-mono">
+                                {item.id})
+                              </span>
+                              <input
+                                type="text"
+                                value={item.statement}
+                                onChange={(e) => {
+                                  const updatedItems = [...(q.trueFalseItems || [])];
+                                  updatedItems[itemIdx] = { ...item, statement: e.target.value };
+                                  handleUpdateQuestion(idx, { ...q, trueFalseItems: updatedItems });
+                                }}
+                                placeholder="Nội dung mệnh đề nhận định..."
+                                className="flex-1 p-2 bg-white border border-slate-300 rounded-lg text-xs"
+                              />
+                              {/* Toggle True/False */}
+                              <div className="flex items-center gap-1">
+                                <button
+                                  type="button"
+                                  onClick={() => {
+                                    const updatedItems = [...(q.trueFalseItems || [])];
+                                    updatedItems[itemIdx] = { ...item, correctValue: true };
+                                    handleUpdateQuestion(idx, { ...q, trueFalseItems: updatedItems });
+                                  }}
+                                  className={`px-2.5 py-1 rounded-lg text-xs font-bold transition-all cursor-pointer ${
+                                    item.correctValue === true
+                                      ? 'bg-emerald-600 text-white'
+                                      : 'bg-white border border-slate-300 text-slate-500'
+                                  }`}
+                                >
+                                  Đúng
+                                </button>
+                                <button
+                                  type="button"
+                                  onClick={() => {
+                                    const updatedItems = [...(q.trueFalseItems || [])];
+                                    updatedItems[itemIdx] = { ...item, correctValue: false };
+                                    handleUpdateQuestion(idx, { ...q, trueFalseItems: updatedItems });
+                                  }}
+                                  className={`px-2.5 py-1 rounded-lg text-xs font-bold transition-all cursor-pointer ${
+                                    item.correctValue === false
+                                      ? 'bg-rose-600 text-white'
+                                      : 'bg-white border border-slate-300 text-slate-500'
+                                  }`}
+                                >
+                                  Sai
+                                </button>
+                              </div>
+                            </div>
+                          ))}
                         </div>
-                      ))}
+                      </div>
+                    )}
+
+                    {/* DẠNG 2: GHÉP HỢP */}
+                    {q.type === 'MATCHING' && q.leftColumn && q.rightColumn && (
+                      <div className="space-y-3 pt-2 border-t border-slate-100 text-xs">
+                        <span className="text-[11px] font-black uppercase text-[#EA580C]">Thiết lập Cột I và Cột II:</span>
+                        <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+                          {/* Cột trái */}
+                          <div className="space-y-1.5 p-3 bg-blue-50/50 rounded-2xl border border-blue-200">
+                            <span className="font-bold text-[#1E3A8A]">Cột I (Ý hỏi 1, 2, 3, 4):</span>
+                            {q.leftColumn.map((left, lIdx) => (
+                              <div key={left.id} className="flex items-center gap-1.5">
+                                <span className="w-5 font-bold text-center">[{left.id}]</span>
+                                <input
+                                  type="text"
+                                  value={left.text}
+                                  onChange={(e) => {
+                                    const updatedL = [...(q.leftColumn || [])];
+                                    updatedL[lIdx] = { ...left, text: e.target.value };
+                                    handleUpdateQuestion(idx, { ...q, leftColumn: updatedL });
+                                  }}
+                                  className="flex-1 p-1.5 bg-white border border-slate-300 rounded-lg text-xs"
+                                />
+                              </div>
+                            ))}
+                          </div>
+
+                          {/* Cột phải */}
+                          <div className="space-y-1.5 p-3 bg-orange-50/50 rounded-2xl border border-orange-200">
+                            <span className="font-bold text-[#EA580C]">Cột II (Phương án A, B, C, D, E):</span>
+                            {q.rightColumn.map((right, rIdx) => (
+                              <div key={right.id} className="flex items-center gap-1.5">
+                                <span className="w-5 font-bold text-center">[{right.id}]</span>
+                                <input
+                                  type="text"
+                                  value={right.text}
+                                  onChange={(e) => {
+                                    const updatedR = [...(q.rightColumn || [])];
+                                    updatedR[rIdx] = { ...right, text: e.target.value };
+                                    handleUpdateQuestion(idx, { ...q, rightColumn: updatedR });
+                                  }}
+                                  className="flex-1 p-1.5 bg-white border border-slate-300 rounded-lg text-xs"
+                                />
+                              </div>
+                            ))}
+                          </div>
+                        </div>
+
+                        {/* Mapping selection */}
+                        <div className="p-3 bg-slate-50 rounded-xl border border-slate-200 space-y-1">
+                          <span className="font-bold text-slate-700">Đáp án chuẩn ghép cặp:</span>
+                          <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
+                            {q.leftColumn.map(left => (
+                              <div key={left.id} className="flex items-center gap-1">
+                                <span className="font-bold">[{left.id}] &rarr;</span>
+                                <select
+                                  value={q.correctPairs?.[left.id] || 'A'}
+                                  onChange={(e) => {
+                                    const updatedPairs = { ...(q.correctPairs || {}), [left.id]: e.target.value };
+                                    handleUpdateQuestion(idx, { ...q, correctPairs: updatedPairs });
+                                  }}
+                                  className="p-1 bg-white border border-slate-300 rounded-md font-bold"
+                                >
+                                  {q.rightColumn?.map(r => (
+                                    <option key={r.id} value={r.id}>{r.id}</option>
+                                  ))}
+                                </select>
+                              </div>
+                            ))}
+                          </div>
+                        </div>
+                      </div>
+                    )}
+
+                    {/* DẠNG 3: MCQ 4 LỰA CHỌN */}
+                    {q.type === 'MCQ_GROUP' && q.options && (
+                      <div className="space-y-2 pt-2 border-t border-slate-100">
+                        <span className="text-[11px] font-black uppercase text-emerald-800">4 Phương Án Lựa Chọn (Chọn 1 đáp án đúng):</span>
+                        <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                          {q.options.map((opt, optIdx) => (
+                            <div key={opt.id} className="flex items-center gap-2 p-2 bg-slate-50 rounded-xl border border-slate-200">
+                              <button
+                                type="button"
+                                onClick={() => handleUpdateQuestion(idx, { ...q, correctOption: opt.id })}
+                                className={`w-7 h-7 rounded-lg font-black text-xs transition-colors cursor-pointer shrink-0 ${
+                                  q.correctOption === opt.id
+                                    ? 'bg-emerald-600 text-white shadow-xs'
+                                    : 'bg-slate-200 text-slate-700 hover:bg-emerald-100'
+                                }`}
+                                title="Click để đặt làm đáp án đúng"
+                              >
+                                {opt.id}
+                              </button>
+                              <input
+                                type="text"
+                                value={opt.text}
+                                onChange={(e) => {
+                                  const updatedOpts = [...(q.options || [])];
+                                  updatedOpts[optIdx] = { ...opt, text: e.target.value };
+                                  handleUpdateQuestion(idx, { ...q, options: updatedOpts });
+                                }}
+                                className="flex-1 p-1.5 bg-white border border-slate-300 rounded-lg text-xs"
+                              />
+                            </div>
+                          ))}
+                        </div>
+                      </div>
+                    )}
+
+                    {/* Sư phạm: Giải thích & Lý thuyết */}
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-2 border-t border-slate-100">
+                      <div>
+                        <label className="text-[10px] font-black uppercase text-slate-500">Lời giải thích chi tiết:</label>
+                        <textarea
+                          rows={2}
+                          value={q.explanation}
+                          onChange={(e) => handleUpdateQuestion(idx, { ...q, explanation: e.target.value })}
+                          className="w-full p-2 bg-slate-50 border border-slate-300 rounded-xl text-xs"
+                        />
+                      </div>
+                      <div>
+                        <label className="text-[10px] font-black uppercase text-slate-500">Lý thuyết vận dụng trọng tâm:</label>
+                        <textarea
+                          rows={2}
+                          value={q.appliedTheory}
+                          onChange={(e) => handleUpdateQuestion(idx, { ...q, appliedTheory: e.target.value })}
+                          className="w-full p-2 bg-slate-50 border border-slate-300 rounded-xl text-xs"
+                        />
+                      </div>
                     </div>
                   </div>
-
-                  {/* Feedback Details */}
-                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-2 border-t border-slate-200/80">
-                    <div className="space-y-1">
-                      <label className="block text-[11px] font-bold text-slate-700 flex items-center gap-1">
-                        <Lightbulb className="w-3.5 h-3.5 text-amber-500" />
-                        Lời giải thích chi tiết (khi HS chọn sai)
-                      </label>
-                      <input
-                        type="text"
-                        value={q.explanation}
-                        onChange={(e) => handleUpdateQuestion(qIdx, 'explanation', e.target.value)}
-                        placeholder="Giải thích vì sao phương án đúng..."
-                        className="w-full px-3 py-2 bg-white border border-slate-200 rounded-xl text-xs text-slate-800 focus:border-[#1E3A8A] focus:outline-hidden"
-                      />
-                    </div>
-
-                    <div className="space-y-1">
-                      <label className="block text-[11px] font-bold text-emerald-800 flex items-center gap-1">
-                        <CheckCircle2 className="w-3.5 h-3.5 text-emerald-600" />
-                        Lời khen ngợi (khi HS chọn đúng)
-                      </label>
-                      <input
-                        type="text"
-                        value={q.praiseMessage}
-                        onChange={(e) => handleUpdateQuestion(qIdx, 'praiseMessage', e.target.value)}
-                        placeholder="Ví dụ: Rất xuất sắc! Bạn nhận diện rất chính xác."
-                        className="w-full px-3 py-2 bg-white border border-slate-200 rounded-xl text-xs text-slate-800 focus:border-[#1E3A8A] focus:outline-hidden"
-                      />
-                    </div>
-                  </div>
-
-                  <div className="space-y-1">
-                    <label className="block text-[11px] font-bold text-blue-900 flex items-center gap-1">
-                      <BookOpen className="w-3.5 h-3.5 text-[#1E3A8A]" />
-                      Lý thuyết vận dụng / Kiến thức trọng tâm của câu hỏi
-                    </label>
-                    <input
-                      type="text"
-                      value={q.appliedTheory}
-                      onChange={(e) => handleUpdateQuestion(qIdx, 'appliedTheory', e.target.value)}
-                      placeholder="Ví dụ: 📖 Lý thuyết vận dụng: Biện pháp tu từ Ẩn dụ dùng nét tương đồng ngầm..."
-                      className="w-full px-3 py-2 bg-white border border-slate-200 rounded-xl text-xs text-slate-800 focus:border-[#1E3A8A] focus:outline-hidden"
-                    />
-                  </div>
-                </div>
-              ))}
+                ))}
+              </div>
             </div>
           )}
 
-          {/* TAB 3: ESSAY PROMPT */}
+          {/* TAB 3: ĐỀ VIẾT LUẬN */}
           {activeTab === 'essay' && (
             <div className="space-y-4">
-              <div className="p-4 rounded-2xl bg-orange-50 border border-orange-200 space-y-1">
-                <h3 className="text-xs font-black text-orange-950 uppercase flex items-center gap-1.5">
-                  <Feather className="w-4 h-4 text-[#EA580C]" /> Phần II: Viết Đoạn Văn Nghị Luận (3.0 Điểm)
-                </h3>
-                <p className="text-[11px] text-orange-800">
-                  Học sinh sẽ làm bài viết đoạn văn trực tiếp trên hệ thống. Sau khi nộp, phần này sẽ ở trạng thái chờ Giáo viên chấm và gửi phản hồi điểm số.
-                </p>
-              </div>
+              <div className="p-5 bg-orange-50/50 rounded-3xl border border-orange-200 space-y-3">
+                <div className="flex items-center gap-2">
+                  <Feather className="w-4 h-4 text-[#EA580C]" />
+                  <h3 className="text-xs font-black uppercase text-[#EA580C]">
+                    Dạng 4: Viết Luận Môn Ngữ Văn (30.0 Điểm)
+                  </h3>
+                </div>
 
-              <div className="space-y-1">
-                <label className="block text-xs font-bold uppercase text-slate-700">
-                  Đề Bài Viết Đoạn Văn (~200 chữ) <span className="text-red-500">*</span>
-                </label>
-                <textarea
-                  rows={4}
-                  required
-                  value={essayPrompt}
-                  onChange={(e) => setEssayPrompt(e.target.value)}
-                  placeholder="Ví dụ: Từ nội dung đoạn trích ở phần Đọc hiểu, anh/chị hãy viết một đoạn văn (khoảng 200 chữ) trình bày suy nghĩ về..."
-                  className="w-full p-3.5 bg-slate-50 border border-slate-200 rounded-2xl text-xs font-semibold text-slate-800 focus:bg-white focus:border-[#1E3A8A] focus:outline-hidden"
-                />
-              </div>
+                <div className="space-y-1.5">
+                  <label className="text-xs font-bold text-slate-700">Đề bài viết luận / nghị luận:</label>
+                  <textarea
+                    rows={4}
+                    value={essayPrompt}
+                    onChange={(e) => setEssayPrompt(e.target.value)}
+                    placeholder="Nhập đề bài viết bài văn / đoạn văn nghị luận..."
+                    className="w-full p-3 bg-white border border-slate-300 rounded-xl text-xs font-semibold leading-relaxed"
+                  />
+                </div>
 
-              <div className="space-y-1">
-                <label className="block text-xs font-bold uppercase text-slate-700">
-                  Gợi Ý Dàn Ý / Hướng Dẫn Chấm Của Giáo Viên
-                </label>
-                <textarea
-                  rows={4}
-                  value={essaySampleGuide}
-                  onChange={(e) => setEssaySampleGuide(e.target.value)}
-                  placeholder="Gợi ý mở đoạn, thân đoạn, kết đoạn và các luận điểm chính..."
-                  className="w-full p-3.5 bg-slate-50 border border-slate-200 rounded-2xl text-xs text-slate-800 focus:bg-white focus:border-[#1E3A8A] focus:outline-hidden"
-                />
+                <div className="space-y-1.5">
+                  <label className="text-xs font-bold text-slate-700">Hướng dẫn chấm / Gợi ý dàn ý của Giáo viên:</label>
+                  <textarea
+                    rows={4}
+                    value={essaySampleGuide}
+                    onChange={(e) => setEssaySampleGuide(e.target.value)}
+                    placeholder="Gợi ý các ý chính và biểu điểm phân chia..."
+                    className="w-full p-3 bg-white border border-slate-300 rounded-xl text-xs font-semibold leading-relaxed"
+                  />
+                </div>
               </div>
             </div>
           )}
+        </div>
 
-          {/* Footer Actions */}
-          <div className="pt-4 border-t border-slate-200 flex items-center justify-between flex-wrap gap-2">
-            <div className="flex items-center gap-2">
+        {/* Modal Footer */}
+        <div className="p-4 bg-slate-50 border-t border-slate-200 flex items-center justify-between">
+          <div className="flex items-center gap-2">
+            {initialExam && onDelete && (
               <button
                 type="button"
-                onClick={onClose}
-                className="px-4 py-2 bg-slate-200 hover:bg-slate-300 text-slate-700 rounded-xl text-xs font-bold transition-colors cursor-pointer"
+                onClick={() => setShowDeleteConfirm(true)}
+                className="px-4 py-2 bg-rose-50 hover:bg-rose-100 text-rose-600 rounded-xl text-xs font-bold transition-colors cursor-pointer flex items-center gap-1.5"
               >
-                Hủy
+                <Trash2 className="w-4 h-4" />
+                <span>Xóa Đề Thi Này</span>
               </button>
+            )}
+          </div>
 
-              {initialExam && onDelete && (
-                <button
-                  type="button"
-                  onClick={() => setShowDeleteConfirm(true)}
-                  className="px-3 py-2 bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 rounded-xl text-xs font-bold transition-colors flex items-center gap-1.5 cursor-pointer"
-                >
-                  <Trash2 className="w-3.5 h-3.5" />
-                  <span>Xóa Đề Này</span>
-                </button>
-              )}
-            </div>
+          <div className="flex items-center gap-3">
+            <button
+              type="button"
+              onClick={onClose}
+              className="px-4 py-2 bg-slate-200 hover:bg-slate-300 text-slate-700 rounded-xl text-xs font-bold transition-colors cursor-pointer"
+            >
+              Hủy Bỏ
+            </button>
 
             <button
-              type="submit"
+              type="button"
+              onClick={handleSaveExam}
               className="px-6 py-2.5 bg-[#1E3A8A] hover:bg-[#1E40AF] text-white rounded-xl text-xs font-black shadow-md transition-all flex items-center gap-2 cursor-pointer hover:scale-[1.02] active:scale-95"
             >
-              <Save className="w-4 h-4" />
-              <span>{initialExam ? 'Cập Nhật Đề Thi' : 'Lưu & Phát Hành Đề Ngữ Văn'}</span>
+              <Save className="w-4 h-4 text-amber-300" />
+              <span>Lưu Đề Thi (Thang 150 Điểm)</span>
             </button>
           </div>
-        </form>
+        </div>
       </div>
 
-      {/* Delete Confirmation in Modal */}
-      {showDeleteConfirm && initialExam && onDelete && (
+      {/* Delete Confirmation Modal */}
+      {showDeleteConfirm && (
         <div className="fixed inset-0 z-60 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4">
-          <div className="bg-white rounded-3xl max-w-sm w-full p-6 border border-slate-200 shadow-2xl space-y-4 animate-in fade-in">
+          <div className="bg-white rounded-3xl p-6 max-w-sm w-full shadow-2xl space-y-4 border border-rose-200">
             <div className="w-12 h-12 rounded-2xl bg-rose-100 text-rose-600 flex items-center justify-center mx-auto">
-              <Trash2 className="w-6 h-6" />
+              <AlertTriangle className="w-6 h-6" />
             </div>
             <div className="text-center space-y-1">
-              <h3 className="text-base font-black text-slate-900">Xóa Đề Thi</h3>
-              <p className="text-xs text-slate-500">
-                Xác nhận xóa đề thi <strong>"{initialExam.title}"</strong> ({initialExam.code})?
-              </p>
+              <h3 className="text-sm font-black text-slate-900">Xác Nhận Xóa Đề Thi?</h3>
+              <p className="text-xs text-slate-500">Hành động này không thể hoàn tác.</p>
             </div>
-            <div className="flex gap-2 pt-2">
+            <div className="grid grid-cols-2 gap-2 pt-2">
               <button
                 type="button"
                 onClick={() => setShowDeleteConfirm(false)}
-                className="flex-1 py-2 bg-slate-100 text-slate-700 rounded-xl font-bold text-xs"
+                className="py-2 bg-slate-100 text-slate-700 rounded-xl text-xs font-bold"
               >
                 Hủy
               </button>
               <button
                 type="button"
                 onClick={() => {
-                  onDelete(initialExam.id);
-                  setShowDeleteConfirm(false);
-                  onClose();
+                  if (initialExam && onDelete) {
+                    onDelete(initialExam.id);
+                    onClose();
+                  }
                 }}
-                className="flex-1 py-2 bg-rose-600 text-white rounded-xl font-bold text-xs shadow-md"
+                className="py-2 bg-rose-600 text-white rounded-xl text-xs font-bold"
               >
                 Xác Nhận Xóa
               </button>

@@ -1,6 +1,6 @@
 {
-  "name": "Hệ Thống Khảo Thí & Luyện Thi Môn Ngữ Văn",
-  "description": "Nền tảng thi và đánh giá môn Ngữ văn: Đề do Giáo viên biên soạn hoặc tải file tự động, Học sinh làm bài trắc nghiệm biết điểm ngay kèm Lý thuyết vận dụng, Lời khen/Giải thích, và Đoạn văn Giáo viên chấm & phản hồi sau.",
+  "name": "Hệ Thống Khảo Thí V-SAT Môn Ngữ Văn 150 Điểm",
+  "description": "Nền tảng thi và đánh giá năng lực V-SAT môn Ngữ văn theo thang điểm chuẩn 150 điểm với 4 dạng câu hỏi (Đúng/Sai, Ghép hợp đối chiếu, MCQs nhóm 4 lựa chọn, Viết luận), hỗ trợ giáo viên quản lý, tải file, chỉnh sửa và chấm bài chi tiết theo Rubric.",
   "requestFramePermissions": [],
   "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
 }
