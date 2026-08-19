@@ -1,286 +1,281 @@
-import { ExamSubmission, UserProfile } from '../types/vsat';
-
-export const MOCK_USERS: UserProfile[] = [
-  {
-    id: 'teacher_01',
-    name: 'TS. Nguyễn Văn Khoa',
-    email: 'khoanv@fpt.edu.vn',
-    role: 'TEACHER',
-    avatar: 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=150&auto=format&fit=crop&q=80',
-    code: 'GV-FPT-042',
-    campus: 'FPT University Hà Nội (Hòa Lạc)',
-  },
-  {
-    id: 'student_01',
-    name: 'Trần Quốc Tuấn',
-    email: 'tuantqse180234@fpt.edu.vn',
-    role: 'STUDENT',
-    avatar: 'https://images.unsplash.com/photo-1539571696357-5a69c17a67c6?w=150&auto=format&fit=crop&q=80',
-    code: 'SE180234',
-    campus: 'FPT University TP. Hồ Chí Minh',
-    className: 'K19 - Kỹ thuật Phần mềm (SE1901)',
-  },
-  {
-    id: 'student_02',
-    name: 'Lê Mai Anh',
-    email: 'anhlmia180122@fpt.edu.vn',
-    role: 'STUDENT',
-    avatar: 'https://images.unsplash.com/photo-1517841905240-472988babdf9?w=150&auto=format&fit=crop&q=80',
-    code: 'IA180122',
-    campus: 'FPT University Đà Nẵng',
-    className: 'K19 - Trí tuệ Nhân tạo (AI1902)',
-  },
-];
+import { ExamSubmission } from '../types/vsat';
 
 export const MOCK_SUBMISSIONS: ExamSubmission[] = [
   {
-    id: 'sub_demo_01',
-    examId: 'exam_vsat_math_2026_01',
-    examTitle: 'Đề thi V-SAT Toán học & Tư duy Định lượng 2026 - Chuẩn FPT',
-    subject: 'Toán học',
-    studentId: 'student_01',
+    id: 'sub_van_01',
+    examId: 'exam_van_01',
+    examTitle: 'Đề Khảo Sát Đọc Hiểu & Viết Đoạn Văn: Lòng Thấu Cảm & Tình Yêu Quê Hương',
+    subject: 'Ngữ văn',
+    studentId: 'usr_student_01',
     studentName: 'Trần Quốc Tuấn',
-    studentCode: 'SE180234',
-    studentAvatar: 'https://images.unsplash.com/photo-1539571696357-5a69c17a67c6?w=150&auto=format&fit=crop&q=80',
-    className: 'SE1901',
-    startedAt: '2026-08-16 08:30:00',
-    submittedAt: '2026-08-16 09:22:15',
-    durationSeconds: 3135, // 52m 15s
-    flaggedQuestions: ['q4', 'q18'],
+    studentCode: 'HS2026-SE180234',
+    studentAvatar: 'https://api.dicebear.com/7.x/bottts/svg?seed=TranQuocTuan',
+    className: 'THPT Chuyên - Lớp 12 Văn',
+    startedAt: '2026-08-18 10:15:00',
+    submittedAt: '2026-08-18 10:55:30',
+    durationSeconds: 2430, // ~40 mins
+    flaggedQuestions: ['q4'],
+    
     answers: {
-      part1: {
-        q1: { q1_a: true, q1_b: true, q1_c: false, q1_d: true }, // 4/4 = 6 pts
-        q2: { q2_a: true, q2_b: false, q2_c: false, q2_d: true }, // 4/4 = 6 pts
-        q3: { q3_a: true, q3_b: true, q3_c: true, q3_d: false }, // 4/4 = 6 pts
-        q4: { q4_a: true, q4_b: true, q4_c: false, q4_d: false }, // 3/4 = 3 pts
-        q5: { q5_a: true, q5_b: true, q5_c: true, q5_d: false }, // 4/4 = 6 pts
-        q6: { q6_a: true, q6_b: true, q6_c: true, q6_d: true }, // 4/4 = 6 pts
-        q7: { q7_a: true, q7_b: false, q7_c: true, q7_d: true }, // 4/4 = 6 pts
-        q8: { q8_a: true, q8_b: true, q8_c: true, q8_d: false }, // 4/4 = 6 pts
-        q9: { q9_a: true, q9_b: true, q9_c: true, q9_d: false }, // 4/4 = 6 pts
+      mcqAnswers: {
+        q1: 'A',
+        q2: 'B',
+        q3: 'A',
+        q4: 'B',
+        q5: 'C',
+        q6: 'B',
+        q7: 'C'
       },
-      part2: {
-        q10: { l1: 'rA', l2: 'rB', l3: 'rC', l4: 'rD' }, // 4/4 = 6 pts
-        q11: { l1: 'rA', l2: 'rB', l3: 'rC', l4: 'rD' }, // 4/4 = 6 pts
-        q12: { l1: 'rA', l2: 'rB', l3: 'rC', l4: 'rD' }, // 4/4 = 6 pts
-        q13: { l1: 'rA', l2: 'rB', l3: 'rC', l4: 'rD' }, // 4/4 = 6 pts
-        q14: { l1: 'rA', l2: 'rB', l3: 'rC', l4: 'rD' }, // 4/4 = 6 pts
-      },
-      part3: {
-        q15: 'A', // 6 pts
-        q16: 'A', // 6 pts
-        q17: 'A', // 6 pts
-        q18: 'A', // 6 pts
-        q19: 'A', // 6 pts
-        q20: 'A', // 6 pts
-      },
-      part4: {
-        q21_1: '4', // 6 pts
-        q21_2: '74', // 6 pts
-        q21_3: '4/3', // 6 pts
-        q21_4: '133.8', // 6 pts
-        q21_5: '-4', // 6 pts
-      },
+      essayText: `Trong nhịp sống hiện đại hối hả, sự thấu cảm chính là ngọn lửa ấm áp sưởi lành những vết thương tâm hồn và gắn kết con người lại gần nhau hơn. Thấu cảm không chỉ đơn thuần là sự thương hại nhất thời, mà là khả năng lắng nghe bằng cả trái tim, đặt mình vào vị trí của người khác để cảm nhận nỗi đau, niềm vui và những trăn trở của họ. Khi biết thấu cảm, ta sẽ bớt đi những phán xét cay nghiệt, biết bao dung trước những lầm lỡ và sẵn sàng đưa bàn tay nâng đỡ những mảnh đời bất hạnh. Sự thấu cảm giúp người cho đi thấy tâm hồn mình rộng mở, thanh thản và giúp người nhận có thêm điểm tựa niềm tin để vượt qua giông bão cuộc đời. Hãy nhìn vào những y bác sĩ hết lòng vì bệnh nhân hay những người trẻ tình nguyện nơi vùng cao xa xôi, ta sẽ thấy sự thấu cảm đang tỏa sáng rực rỡ như thế nào. Ngược lại, một xã hội thiếu vắng sự thấu cảm sẽ trở nên lạnh lẽo, đầy rẫy sự vô cảm và ích kỷ. Là một học sinh, em tự nhắc nhở mình phải học cách lắng nghe cha mẹ, thấu hiểu bạn bè và mở rộng lòng mình sẻ chia với cộng đồng từ những hành động nhỏ bé nhất mỗi ngày.`,
+      wordCount: 215
     },
-    scores: {
-      part1Score: 51, // 8 * 6 + 3 = 51 / 54
-      part2Score: 30, // 30 / 30
-      part3Score: 36, // 36 / 36
-      part4Score: 30, // 30 / 30
-      totalScore: 147.0,
-      percentage: 98.0,
-    },
-    details: {
-      q1: { questionNumber: 1, type: 'TRUE_FALSE', earnedPoints: 6, maxPoints: 6, correctSubCount: 4, totalSubCount: 4, isFullyCorrect: true, studentAnswer: {}, correctAnswer: {} },
-      q4: { questionNumber: 4, type: 'TRUE_FALSE', earnedPoints: 3, maxPoints: 6, correctSubCount: 3, totalSubCount: 4, isFullyCorrect: false, studentAnswer: {}, correctAnswer: {} },
-    },
-    status: 'AUTO_GRADED',
-    gradeRank: 'Xuất sắc',
-  },
-  {
-    id: 'sub_demo_02',
-    examId: 'exam_vsat_math_2026_01',
-    examTitle: 'Đề thi V-SAT Toán học & Tư duy Định lượng 2026 - Chuẩn FPT',
-    subject: 'Toán học',
-    studentId: 'student_02',
-    studentName: 'Lê Mai Anh',
-    studentCode: 'IA180122',
-    studentAvatar: 'https://images.unsplash.com/photo-1517841905240-472988babdf9?w=150&auto=format&fit=crop&q=80',
-    className: 'AI1902',
-    startedAt: '2026-08-16 14:00:00',
-    submittedAt: '2026-08-16 14:58:30',
-    durationSeconds: 3510,
-    flaggedQuestions: ['q7', 'q21_4'],
-    answers: {
-      part1: {
-        q1: { q1_a: true, q1_b: true, q1_c: false, q1_d: true },
-        q2: { q2_a: true, q2_b: true, q2_c: false, q2_d: true },
-        q3: { q3_a: true, q3_b: true, q3_c: true, q3_d: false },
-        q4: { q4_a: true, q4_b: true, q4_c: true, q4_d: false },
-        q5: { q5_a: true, q5_b: true, q5_c: true, q5_d: false },
-        q6: { q6_a: true, q6_b: true, q6_c: true, q6_d: true },
-        q7: { q7_a: true, q7_b: true, q7_c: false, q7_d: true },
-        q8: { q8_a: true, q8_b: true, q8_c: true, q8_d: false },
-        q9: { q9_a: true, q9_b: true, q9_c: true, q9_d: false },
-      },
-      part2: {
-        q10: { l1: 'rA', l2: 'rB', l3: 'rC', l4: 'rD' },
-        q11: { l1: 'rA', l2: 'rB', l3: 'rC', l4: 'rD' },
-        q12: { l1: 'rA', l2: 'rB', l3: 'rC', l4: 'rD' },
-        q13: { l1: 'rA', l2: 'rB', l3: 'rC', l4: 'rD' },
-        q14: { l1: 'rA', l2: 'rB', l3: 'rC', l4: 'rD' },
-      },
-      part3: {
-        q15: 'A',
-        q16: 'A',
-        q17: 'B',
-        q18: 'A',
-        q19: 'A',
-        q20: 'A',
-      },
-      part4: {
-        q21_1: '4',
-        q21_2: '74',
-        q21_3: '1.33',
-        q21_4: '133.8',
-        q21_5: '0',
-      },
-    },
-    scores: {
-      part1Score: 48,
-      part2Score: 30,
-      part3Score: 30,
-      part4Score: 24,
-      totalScore: 132.0,
-      percentage: 88.0,
-    },
-    details: {},
-    status: 'AUTO_GRADED',
-    gradeRank: 'Giỏi',
-  },
-  {
-    id: 'sub_demo_03',
-    examId: 'exam_vsat_english_2026_03',
-    examTitle: 'Đề thi V-SAT Tiếng Anh Học thuật & Đọc hiểu Chuyên sâu 2026',
-    subject: 'Tiếng Anh',
-    studentId: 'student_01',
-    studentName: 'Trần Quốc Tuấn',
-    studentCode: 'SE180234',
-    className: 'SE1901',
-    startedAt: '2026-08-17 10:00:00',
-    submittedAt: '2026-08-17 10:55:00',
-    durationSeconds: 3300,
-    flaggedQuestions: [],
-    answers: {
-      part1: {
-        e_q1: { e_q1_a: true, e_q1_b: false, e_q1_c: true, e_q1_d: true },
-        e_q2: { e_q2_a: true, e_q2_b: false, e_q2_c: true, e_q2_d: true },
-        e_q3: { e_q3_a: true, e_q3_b: true, e_q3_c: false, e_q3_d: true },
-        e_q4: { e_q4_a: true, e_q4_b: false, e_q4_c: false, e_q4_d: true },
-        e_q5: { e_q5_a: true, e_q5_b: false, e_q5_c: true, e_q5_d: false },
-        e_q6: { e_q6_a: false, e_q6_b: true, e_q6_c: true, e_q6_d: true },
-        e_q7: { e_q7_a: true, e_q7_b: true, e_q7_c: false, e_q7_d: true },
-        e_q8: { e_q8_a: false, e_q8_b: true, e_q8_c: true, e_q8_d: true },
-        e_q9: { e_q9_a: false, e_q9_b: true, e_q9_c: true, e_q9_d: false },
-      },
-      part2: {
-        e_q10: { l1: 'rA', l2: 'rB', l3: 'rC', l4: 'rD' },
-        e_q11: { l1: 'rA', l2: 'rB', l3: 'rC', l4: 'rD' },
-        e_q12: { l1: 'rA', l2: 'rB', l3: 'rC', l4: 'rD' },
-        e_q13: { l1: 'rA', l2: 'rB', l3: 'rC', l4: 'rD' },
-        e_q14: { l1: 'rA', l2: 'rB', l3: 'rC', l4: 'rD' },
-      },
-      part3: {
-        e_q15: 'A',
-        e_q16: 'A',
-        e_q17: 'A',
-        e_q18: 'A',
-        e_q19: 'A',
-        e_q20: 'A',
-      },
-      part4: {
-        e_q21_essay: `In the contemporary era of accelerated technological evolution, the ascendance of generative AI tutors and remote learning ecosystems has sparked fervent debate regarding the viability of conventional brick-and-mortar universities. While digital platforms undeniably offer unprecedented flexibility and individualized pedagogical pace, I firmly contend that physical university campuses will remain fundamentally indispensable.
 
-From a technological standpoint, AI-driven educational interfaces can indeed curate tailored curricula and deliver instantaneous formative assessment. Nonetheless, tertiary education encompasses far more than the mere dissemination of codified knowledge. The physical campus serves as an essential crucible for holistic human development, fostering spontaneous peer debates, high-stakes hands-on laboratory experimentation, and serendipitous interdisciplinary collaboration that virtual simulations cannot replicate.
-
-Moreover, the socio-emotional dimensions of higher education—such as leadership incubation, empathetic teamwork, and networking with industry mentors—thrive primarily within rich, immersive collegiate environments. In conclusion, rather than rendering physical universities obsolete, technological advancements will coalesce into a symbiotic hybrid model, where AI empowers self-paced foundational mastery while the physical campus cultivates critical thinking, empathy, and innovation.`,
-      },
-    },
     scores: {
-      part1Score: 54,
-      part2Score: 30,
-      part3Score: 36,
-      part4Score: 28, // Graded by teacher
-      totalScore: 148.0,
-      percentage: 98.7,
+      mcqScore: 7.0, // Đạt 7.0 / 7.0
+      maxMcqScore: 7.0,
+      essayScore: 2.75, // Giáo viên đã chấm 2.75 / 3.0
+      maxEssayScore: 3.0,
+      totalScore: 9.75,
+      maxTotalScore: 10.0,
+      percentage: 97.5
     },
-    details: {},
-    essayManualScores: {
-      e_q21_essay: {
-        score: 28,
-        comment: 'Excellent argumentation, impeccable academic vocabulary and robust thesis structure. Very well done!',
+
+    mcqDetails: {
+      q1: {
+        questionId: 'q1',
+        questionNumber: 1,
+        isCorrect: true,
+        userAnswer: 'A',
+        correctAnswer: 'A',
+        pointsAwarded: 1.0,
+        maxPoints: 1.0,
+        explanation: 'Đoạn trích có số tiếng trong mỗi dòng không cố định, nhịp điệu linh hoạt, thuộc thể thơ tự do.',
+        appliedTheory: '📖 Lý thuyết vận dụng: Thể thơ tự do là thể thơ không bị ràng buộc bởi số câu, số chữ trong dòng và quy tắc gieo vần, ngắt nhịp cố định; giúp người viết bộc lộ cảm xúc một cách tự nhiên, phóng khoáng.',
+        praiseMessage: '🎉 Xuất sắc! Bạn đã nhận diện rất chính xác đặc điểm hình thức của thể thơ tự do.'
       },
+      q2: {
+        questionId: 'q2',
+        questionNumber: 2,
+        isCorrect: true,
+        userAnswer: 'B',
+        correctAnswer: 'B',
+        pointsAwarded: 1.0,
+        maxPoints: 1.0,
+        explanation: 'Văn bản mượn hình tượng cây và đất để trực tiếp và gián tiếp bộc lộ tình cảm, suy ngẫm sâu sắc về lòng thấu cảm, nên phương thức chính là Biểu cảm.',
+        appliedTheory: '📖 Lý thuyết vận dụng: Phương thức biểu cảm bộc lộ tình cảm, cảm xúc, rung động của người viết trước thế giới xung quanh qua hệ thống từ ngữ giàu hình ảnh và sắc thái cảm xúc.',
+        praiseMessage: '✨ Rất tốt! Bạn nắm rất vững kiến thức về các phương thức biểu đạt trong văn học.'
+      },
+      q3: {
+        questionId: 'q3',
+        questionNumber: 3,
+        isCorrect: true,
+        userAnswer: 'A',
+        correctAnswer: 'A',
+        pointsAwarded: 1.0,
+        maxPoints: 1.0,
+        explanation: 'Tác giả nhân hóa cây và đất ("chẳng hỏi", "chẳng trách") kết hợp phép đối xứng hài hòa giữa 2 câu thơ.',
+        appliedTheory: '📖 Lý thuyết vận dụng: Biện pháp Nhân hóa gán thuộc tính của con người cho sự vật vô tri, làm cho sự vật trở nên sống động, gần gũi. Phép Đối tạo sự cân xứng, nhịp nhàng cho câu thơ.',
+        praiseMessage: '🌟 Tuyệt vời! Bạn phân tích cấu trúc tu từ đa tầng vô cùng nhạy bén.'
+      },
+      q4: {
+        questionId: 'q4',
+        questionNumber: 4,
+        isCorrect: true,
+        userAnswer: 'B',
+        correctAnswer: 'B',
+        pointsAwarded: 1.0,
+        maxPoints: 1.0,
+        explanation: '"Luồn sâu vào lòng sỏi" là hành động kiên trì đối mặt nghịch cảnh, âm thầm nhẫn nại vươn lên sự sống.',
+        appliedTheory: '📖 Lý thuyết vận dụng: Giải mã hình ảnh biểu tượng trong thơ ca đòi hỏi kết hợp giữa nghĩa đen (hiện thực sinh học) và nghĩa hàm ẩn (phẩm chất, ý chí con người trong cuộc sống).',
+        praiseMessage: '💡 Quá xuất sắc! Cảm thụ văn học và tư duy liên tưởng của bạn rất sâu sắc.'
+      },
+      q5: {
+        questionId: 'q5',
+        questionNumber: 5,
+        isCorrect: true,
+        userAnswer: 'C',
+        correctAnswer: 'C',
+        pointsAwarded: 1.0,
+        maxPoints: 1.0,
+        explanation: '"Màu mỡ" là từ láy âm đầu m, gợi sự phì nhiêu tươi tốt của đất mẹ.',
+        appliedTheory: '📖 Lý thuyết vận dụng: Từ láy là từ phức gồm hai hay nhiều tiếng kết hợp với nhau dựa trên sự hòa phối ngữ âm để tăng sức gợi hình, gợi cảm.',
+        praiseMessage: '👏 Chính xác! Bạn vận dụng kiến thức Tiếng Việt về cấu tạo từ rất vững chắc.'
+      },
+      q6: {
+        questionId: 'q6',
+        questionNumber: 6,
+        isCorrect: true,
+        userAnswer: 'B',
+        correctAnswer: 'B',
+        pointsAwarded: 1.0,
+        maxPoints: 1.0,
+        explanation: '"Cùng sống trong một vòng hơi thở" biểu thị sự hòa hợp mật thiết và cùng nhau cống hiến cho đời.',
+        appliedTheory: '📖 Lý thuyết vận dụng: Phân tích nội dung và tư tưởng chủ đề của câu thơ cần bám sát mối quan hệ giữa các chủ thể trữ tình và hành động hướng thượng vì cộng đồng.',
+        praiseMessage: '💎 Tuyệt vời! Bạn đã thấu suốt thông điệp nhân văn mà tác giả gửi gắm.'
+      },
+      q7: {
+        questionId: 'q7',
+        questionNumber: 7,
+        isCorrect: true,
+        userAnswer: 'C',
+        correctAnswer: 'C',
+        pointsAwarded: 1.0,
+        maxPoints: 1.0,
+        explanation: 'Khổ thơ cuối đúc kết bài học về sự lắng nghe, thấu cảm và cống hiến không vụ lợi vì bình yên của đất nước.',
+        appliedTheory: '📖 Lý thuyết vận dụng: Khái quát thông điệp/bài học nhân sinh từ tác phẩm văn học là bước nâng cao năng lực đọc hiểu, chuyển hóa nhận thức thẩm mỹ thành hành động thực tiễn tích cực.',
+        praiseMessage: '🌈 Hoàn hảo! Bạn đạt điểm tối đa ở phần câu hỏi tư tưởng đọc hiểu!'
+      }
     },
-    teacherFeedback: 'Bài làm xuất sắc, cấu trúc luận điểm mạch lạc, từ vựng học thuật phong phú và lập luận sắc sảo.',
+
+    essayGrading: {
+      status: 'GRADED',
+      score: 2.75,
+      gradedBy: 'ThS. Nguyễn Thị Thu Hà',
+      gradedAt: '2026-08-18 11:20:00',
+      teacherFeedback: 'Đoạn văn viết rất sâu sắc, cảm xúc chân thành, bố cục chuẩn 200 chữ chặt chẽ. Lập luận mạch lạc, có dẫn chứng thực tế giàu sức gợi và liên hệ bản thân ý nghĩa. Chú ý giữ vững phong độ hành văn này ở các kỳ thi lớn!',
+      criteriaScores: {
+        crit_1: 0.5,
+        crit_2: 0.5,
+        crit_3: 1.0,
+        crit_4: 0.75
+      }
+    },
+
     status: 'GRADED',
-    gradeRank: 'Xuất sắc',
+    gradeRank: 'Xuất sắc'
   },
-  {
-    id: 'sub_demo_04',
-    examId: 'exam_vsat_english_2026_03',
-    examTitle: 'Đề thi V-SAT Tiếng Anh Học thuật & Đọc hiểu Chuyên sâu 2026',
-    subject: 'Tiếng Anh',
-    studentId: 'student_02',
-    studentName: 'Lê Mai Anh',
-    studentCode: 'IA180122',
-    className: 'AI1902',
-    startedAt: '2026-08-17 14:00:00',
-    submittedAt: '2026-08-17 14:50:12',
-    durationSeconds: 3012,
-    flaggedQuestions: [],
-    answers: {
-      part1: {
-        e_q1: { e_q1_a: true, e_q1_b: false, e_q1_c: true, e_q1_d: true },
-        e_q2: { e_q2_a: true, e_q2_b: true, e_q2_c: true, e_q2_d: true },
-        e_q3: { e_q3_a: true, e_q3_b: true, e_q3_c: false, e_q3_d: true },
-        e_q4: { e_q4_a: true, e_q4_b: false, e_q4_c: false, e_q4_d: true },
-        e_q5: { e_q5_a: true, e_q5_b: false, e_q5_c: true, e_q5_d: false },
-        e_q6: { e_q6_a: false, e_q6_b: true, e_q6_c: true, e_q6_d: true },
-        e_q7: { e_q7_a: true, e_q7_b: true, e_q7_c: false, e_q7_d: true },
-        e_q8: { e_q8_a: false, e_q8_b: true, e_q8_c: true, e_q8_d: true },
-        e_q9: { e_q9_a: false, e_q9_b: true, e_q9_c: true, e_q9_d: false },
-      },
-      part2: {
-        e_q10: { l1: 'rA', l2: 'rB', l3: 'rC', l4: 'rD' },
-        e_q11: { l1: 'rA', l2: 'rB', l3: 'rC', l4: 'rD' },
-        e_q12: { l1: 'rA', l2: 'rB', l3: 'rC', l4: 'rD' },
-        e_q13: { l1: 'rA', l2: 'rB', l3: 'rC', l4: 'rD' },
-        e_q14: { l1: 'rA', l2: 'rB', l3: 'rC', l4: 'rD' },
-      },
-      part3: {
-        e_q15: 'A',
-        e_q16: 'A',
-        e_q17: 'A',
-        e_q18: 'A',
-        e_q19: 'A',
-        e_q20: 'A',
-      },
-      part4: {
-        e_q21_essay: `Distance learning technologies and intelligent computer programs are revolutionizing higher education today. Many people believe universities will close down because students can learn everything on internet websites and AI chat assistants at home with lower tuition fees.
 
-However, I believe traditional campuses will still survive. When students study in real classrooms, they can make close friends, talk face-to-face with professors, and do laboratory experiments together. Also, real university degrees give high credibility for top job employment. Therefore, AI will help students learn faster, but real universities will not disappear.`,
+  {
+    id: 'sub_van_02',
+    examId: 'exam_van_01',
+    examTitle: 'Đề Khảo Sát Đọc Hiểu & Viết Đoạn Văn: Lòng Thấu Cảm & Tình Yêu Quê Hương',
+    subject: 'Ngữ văn',
+    studentId: 'usr_student_02',
+    studentName: 'Lê Hoàng Long',
+    studentCode: 'HS2026-SE180999',
+    studentAvatar: 'https://api.dicebear.com/7.x/bottts/svg?seed=LeHoangLong',
+    className: 'THPT Chuyên Bến Tre - Lớp 12 Văn',
+    startedAt: '2026-08-18 11:00:00',
+    submittedAt: '2026-08-18 11:42:15',
+    durationSeconds: 2535,
+    flaggedQuestions: [],
+    
+    answers: {
+      mcqAnswers: {
+        q1: 'A',
+        q2: 'B',
+        q3: 'B', // Sai (Chọn B thay vì A)
+        q4: 'B',
+        q5: 'C',
+        q6: 'B',
+        q7: 'C'
       },
+      essayText: `Sự thấu cảm là một trong những giá trị cốt lõi làm nên nhân cách cao đẹp của con người trong cuộc sống. Thấu cảm là khả năng hiểu và cảm nhận được những gì người khác đang trải qua mà không hề có sự phán xét. Khi chúng ta mở lòng thấu cảm, các mối quan hệ gia đình và xã hội sẽ trở nên bền chặt, bớt đi những xung đột không đáng có. Một lời động viên kịp thời hay một ánh nhìn cảm thông cũng đủ tiếp thêm sức mạnh cho một người đang tuyệt vọng. Ngược lại, nếu sống vô cảm, con người sẽ dần trở nên cô độc trong chính ốc đảo của mình. Vì vậy, mỗi bạn trẻ chúng ta hãy rèn luyện đức tính biết lắng nghe và sẻ chia mỗi ngày.`,
+      wordCount: 168
     },
+
     scores: {
-      part1Score: 51,
-      part2Score: 30,
-      part3Score: 36,
-      part4Score: 0, // Pending teacher review
-      totalScore: 117.0,
-      percentage: 78.0,
+      mcqScore: 6.0,
+      maxMcqScore: 7.0,
+      essayScore: undefined, // Đang chờ giáo viên chấm
+      maxEssayScore: 3.0,
+      totalScore: 6.0, // Tạm thời là điểm trắc nghiệm
+      maxTotalScore: 10.0,
+      percentage: 60.0
     },
-    details: {},
-    status: 'PENDING_ESSAY_REVIEW',
-    gradeRank: 'Giỏi',
-  },
+
+    mcqDetails: {
+      q1: {
+        questionId: 'q1',
+        questionNumber: 1,
+        isCorrect: true,
+        userAnswer: 'A',
+        correctAnswer: 'A',
+        pointsAwarded: 1.0,
+        maxPoints: 1.0,
+        explanation: 'Đoạn trích có số tiếng trong mỗi dòng không cố định, nhịp điệu linh hoạt, thuộc thể thơ tự do.',
+        appliedTheory: '📖 Lý thuyết vận dụng: Thể thơ tự do là thể thơ không bị ràng buộc bởi số câu, số chữ trong dòng và quy tắc gieo vần, ngắt nhịp cố định; giúp người viết bộc lộ cảm xúc một cách tự nhiên, phóng khoáng.',
+        praiseMessage: '🎉 Xuất sắc! Bạn đã nhận diện rất chính xác đặc điểm hình thức của thể thơ tự do.'
+      },
+      q2: {
+        questionId: 'q2',
+        questionNumber: 2,
+        isCorrect: true,
+        userAnswer: 'B',
+        correctAnswer: 'B',
+        pointsAwarded: 1.0,
+        maxPoints: 1.0,
+        explanation: 'Văn bản mượn hình tượng cây và đất để trực tiếp và gián tiếp bộc lộ tình cảm, suy ngẫm sâu sắc về lòng thấu cảm, nên phương thức chính là Biểu cảm.',
+        appliedTheory: '📖 Lý thuyết vận dụng: Phương thức biểu cảm bộc lộ tình cảm, cảm xúc, rung động của người viết trước thế giới xung quanh qua hệ thống từ ngữ giàu hình ảnh và sắc thái cảm xúc.',
+        praiseMessage: '✨ Rất tốt! Bạn nắm rất vững kiến thức về các phương thức biểu đạt trong văn học.'
+      },
+      q3: {
+        questionId: 'q3',
+        questionNumber: 3,
+        isCorrect: false,
+        userAnswer: 'B',
+        correctAnswer: 'A',
+        pointsAwarded: 0,
+        maxPoints: 1.0,
+        explanation: 'Bạn chọn phương án B (So sánh và Nói quá) chưa chính xác. Câu thơ không có từ so sánh và không phóng đại quy mô sự việc, mà tác giả đã dùng biện pháp Nhân hóa ("chẳng hỏi", "chẳng trách") kết hợp phép Đối tương xứng giữa "cây" và "đất".',
+        appliedTheory: '📖 Lý thuyết vận dụng cần nhớ: Biện pháp Nhân hóa gán thuộc tính, tâm tư của con người cho sự vật vô tri (cây, đất). Phép Đối tạo sự cân xứng giữa các vế câu. Khi đọc thơ, hãy chú ý các hành động mang tính người của đồ vật/thiên nhiên.',
+        praiseMessage: ''
+      },
+      q4: {
+        questionId: 'q4',
+        questionNumber: 4,
+        isCorrect: true,
+        userAnswer: 'B',
+        correctAnswer: 'B',
+        pointsAwarded: 1.0,
+        maxPoints: 1.0,
+        explanation: '"Luồn sâu vào lòng sỏi" là hành động kiên trì đối mặt nghịch cảnh, âm thầm nhẫn nại vươn lên sự sống.',
+        appliedTheory: '📖 Lý thuyết vận dụng: Giải mã hình ảnh biểu tượng trong thơ ca đòi hỏi kết hợp giữa nghĩa đen (hiện thực sinh học) và nghĩa hàm ẩn (phẩm chất, ý chí con người trong cuộc sống).',
+        praiseMessage: '💡 Quá xuất sắc! Cảm thụ văn học và tư duy liên tưởng của bạn rất sâu sắc.'
+      },
+      q5: {
+        questionId: 'q5',
+        questionNumber: 5,
+        isCorrect: true,
+        userAnswer: 'C',
+        correctAnswer: 'C',
+        pointsAwarded: 1.0,
+        maxPoints: 1.0,
+        explanation: '"Màu mỡ" là từ láy âm đầu m, gợi sự phì nhiêu tươi tốt của đất mẹ.',
+        appliedTheory: '📖 Lý thuyết vận dụng: Từ láy là từ phức gồm hai hay nhiều tiếng kết hợp với nhau dựa trên sự hòa phối ngữ âm để tăng sức gợi hình, gợi cảm.',
+        praiseMessage: '👏 Chính xác! Bạn vận dụng kiến thức Tiếng Việt về cấu tạo từ rất vững chắc.'
+      },
+      q6: {
+        questionId: 'q6',
+        questionNumber: 6,
+        isCorrect: true,
+        userAnswer: 'B',
+        correctAnswer: 'B',
+        pointsAwarded: 1.0,
+        maxPoints: 1.0,
+        explanation: '"Cùng sống trong một vòng hơi thở" biểu thị sự hòa hợp mật thiết và cùng nhau cống hiến cho đời.',
+        appliedTheory: '📖 Lý thuyết vận dụng: Phân tích nội dung và tư tưởng chủ đề của câu thơ cần bám sát mối quan hệ giữa các chủ thể trữ tình và hành động hướng thượng vì cộng đồng.',
+        praiseMessage: '💎 Tuyệt vời! Bạn đã thấu suốt thông điệp nhân văn mà tác giả gửi gắm.'
+      },
+      q7: {
+        questionId: 'q7',
+        questionNumber: 7,
+        isCorrect: true,
+        userAnswer: 'C',
+        correctAnswer: 'C',
+        pointsAwarded: 1.0,
+        maxPoints: 1.0,
+        explanation: 'Khổ thơ cuối đúc kết bài học về sự lắng nghe, thấu cảm và cống hiến không vụ lợi vì bình yên của đất nước.',
+        appliedTheory: '📖 Lý thuyết vận dụng: Khái quát thông điệp/bài học nhân sinh từ tác phẩm văn học là bước nâng cao năng lực đọc hiểu, chuyển hóa nhận thức thẩm mỹ thành hành động thực tiễn tích cực.',
+        praiseMessage: '🌈 Hoàn hảo! Bạn đạt điểm tối đa ở phần câu hỏi tư tưởng đọc hiểu!'
+      }
+    },
+
+    essayGrading: {
+      status: 'PENDING_TEACHER_REVIEW'
+    },
+
+    status: 'AUTO_GRADED_PENDING_ESSAY',
+    gradeRank: 'Khá'
+  }
 ];

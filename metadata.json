@@ -1,6 +1,6 @@
 {
-  "name": "V-SAT FPT Education - Hệ Thống Thi & Khảo Thí Trực Tuyến",
-  "description": "Nền tảng thi đánh giá năng lực V-SAT chuẩn FPT Education dành cho Giáo viên & Học sinh với cấu trúc chuẩn 21 câu, 150 điểm, tự động chấm điểm và phân tích năng lực.",
+  "name": "Hệ Thống Khảo Thí & Luyện Thi Môn Ngữ Văn",
+  "description": "Nền tảng thi và đánh giá môn Ngữ văn: Đề do Giáo viên biên soạn hoặc tải file tự động, Học sinh làm bài trắc nghiệm biết điểm ngay kèm Lý thuyết vận dụng, Lời khen/Giải thích, và Đoạn văn Giáo viên chấm & phản hồi sau.",
   "requestFramePermissions": [],
   "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
 }

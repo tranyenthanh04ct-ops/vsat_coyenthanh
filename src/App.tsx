@@ -4,9 +4,9 @@ import { Navbar } from './components/Navbar';
 import { StructureGuide } from './components/StructureGuide';
 import { TeacherDashboard } from './components/teacher/TeacherDashboard';
 import { ExamEditorModal } from './components/teacher/ExamEditorModal';
+import { DocUploadModal } from './components/teacher/DocUploadModal';
 import { EssayGradingModal } from './components/teacher/EssayGradingModal';
 import { ExamPasscodeModal } from './components/teacher/ExamPasscodeModal';
-import { QuestionMatrixAnalytics } from './components/teacher/QuestionMatrixAnalytics';
 import { TeacherSubmissionsView } from './components/teacher/TeacherSubmissionsView';
 import { StudentExamCatalog } from './components/student/StudentExamCatalog';
 import { ExamTakingRoom } from './components/student/ExamTakingRoom';
@@ -22,7 +22,7 @@ export default function App() {
   // Real User Authentication State
   const [currentUser, setCurrentUser] = useState<UserProfile | null>(() => {
     try {
-      const stored = localStorage.getItem('vsat_user_session');
+      const stored = localStorage.getItem('van_user_session');
       if (stored) {
         return JSON.parse(stored);
       }
@@ -36,20 +36,20 @@ export default function App() {
   const [submissions, setSubmissions] = useState<ExamSubmission[]>(MOCK_SUBMISSIONS);
   const [activeTab, setActiveTab] = useState<string>('teacher_dashboard');
 
-  // Modal / Sub-view states
+  // Modals & Navigation States
   const [activeExamTaking, setActiveExamTaking] = useState<Exam | null>(null);
   const [viewingResult, setViewingResult] = useState<ExamSubmission | null>(null);
   const [editingExam, setEditingExam] = useState<Exam | null>(null);
   const [showExamEditorModal, setShowExamEditorModal] = useState<boolean>(false);
+  const [showDocUploadModal, setShowDocUploadModal] = useState<boolean>(false);
   const [gradingSubmission, setGradingSubmission] = useState<ExamSubmission | null>(null);
-  const [analyticsExam, setAnalyticsExam] = useState<Exam | null>(null);
   const [passcodeExamModal, setPasscodeExamModal] = useState<Exam | null>(null);
 
   // Authentication Handlers
   const handleLogin = (user: UserProfile) => {
     setCurrentUser(user);
     try {
-      localStorage.setItem('vsat_user_session', JSON.stringify(user));
+      localStorage.setItem('van_user_session', JSON.stringify(user));
     } catch (e) {
       console.warn('Failed to persist user session', e);
     }
@@ -65,21 +65,22 @@ export default function App() {
   const handleLogout = () => {
     setCurrentUser(null);
     try {
-      localStorage.removeItem('vsat_user_session');
+      localStorage.removeItem('van_user_session');
     } catch (e) {
       console.warn('Failed to clear user session', e);
     }
     setActiveExamTaking(null);
     setViewingResult(null);
-    setAnalyticsExam(null);
     setPasscodeExamModal(null);
     setEditingExam(null);
     setShowExamEditorModal(false);
+    setShowDocUploadModal(false);
+    setGradingSubmission(null);
   };
 
-  // Admin actions
+  // Admin Actions
   const handleResetSystemData = () => {
-    if (window.confirm('Bạn có chắc chắn muốn khôi phục lại dữ liệu mẫu gốc chuẩn 2026?')) {
+    if (window.confirm('Bạn có chắc chắn muốn khôi phục lại toàn bộ dữ liệu mẫu môn Ngữ văn gốc?')) {
       setExams(INITIAL_EXAMS);
       setSubmissions(MOCK_SUBMISSIONS);
     }
@@ -90,26 +91,25 @@ export default function App() {
       exportTimestamp: new Date().toISOString(),
       exams,
       submissions,
-      appVersion: '2.6.4-prod',
+      app: 'He-Thong-Khao-Thi-Ngu-Van-2026',
     };
     const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');
     a.href = url;
-    a.download = `vsat_fpt_backup_${Date.now()}.json`;
+    a.download = `ngu_van_backup_${Date.now()}.json`;
     a.click();
     URL.revokeObjectURL(url);
   };
 
-  // Teacher actions
+  // Teacher Actions
   const handleCreateNewExam = () => {
     setEditingExam(null);
     setShowExamEditorModal(true);
   };
 
-  const handleUploadExamDoc = () => {
-    setEditingExam(null);
-    setShowExamEditorModal(true);
+  const handleUploadDoc = () => {
+    setShowDocUploadModal(true);
   };
 
   const handleEditExam = (exam: Exam) => {
@@ -127,18 +127,42 @@ export default function App() {
     });
   };
 
+  const handleDeleteExam = (examId: string) => {
+    setExams((prev) => prev.filter((e) => e.id !== examId));
+  };
+
   const handleOpenGrading = (sub: ExamSubmission) => {
     setGradingSubmission(sub);
   };
 
-  const handleSaveGrading = (updatedSub: ExamSubmission) => {
+  const handleSaveGrading = (
+    submissionId: string,
+    essayScore: number,
+    teacherFeedback: string,
+    criteriaScores: Record<string, number>
+  ) => {
     setSubmissions((prev) =>
-      prev.map((s) => (s.id === updatedSub.id ? updatedSub : s))
+      prev.map((s) => {
+        if (s.id !== submissionId) return s;
+        const newTotal = Number((s.scores.mcqScore + essayScore).toFixed(2));
+        return {
+          ...s,
+          status: 'GRADED',
+          scores: {
+            ...s.scores,
+            essayScore: essayScore,
+            totalScore: newTotal,
+          },
+          essayGrading: {
+            status: 'GRADED',
+            criteriaScores: criteriaScores,
+            teacherFeedback: teacherFeedback,
+            gradedAt: new Date().toISOString().replace('T', ' ').substring(0, 16),
+            gradedBy: currentUser?.name || 'Giáo viên',
+          },
+        };
+      })
     );
-  };
-
-  const handleViewAnalytics = (exam: Exam) => {
-    setAnalyticsExam(exam);
   };
 
   const handleUpdateExamPasscodes = (examId: string, updatedPasscodes: ExamPasscode[]) => {
@@ -150,13 +174,13 @@ export default function App() {
     }
   };
 
-  // Student actions
+  // Student Actions
   const handleStartExam = (exam: Exam) => {
     setActiveExamTaking(exam);
   };
 
-  const handleBurnPasscode = (examId: string, passcodeUsed: string) => {
-    if (!currentUser) return;
+  const handleBurnPasscode = (examId: string, passcodeCode: string, studentName: string): boolean => {
+    let isValid = false;
     const now = new Date();
     const formattedDate = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')} ${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`;
 
@@ -164,21 +188,28 @@ export default function App() {
       prev.map((e) => {
         if (e.id !== examId) return e;
         const currentPasscodes = e.passcodes || [];
-        const updated = currentPasscodes.map((p) => {
-          if (p.code.toUpperCase() === passcodeUsed.toUpperCase()) {
-            return {
-              ...p,
-              isUsed: true,
-              usedByStudentId: currentUser.id,
-              usedByStudentName: `${currentUser.name} (${currentUser.code})`,
-              usedAt: formattedDate,
-            };
-          }
-          return p;
-        });
-        return { ...e, passcodes: updated };
+        const found = currentPasscodes.find((p) => p.code.toUpperCase() === passcodeCode.toUpperCase() && !p.isUsed);
+        
+        if (found) {
+          isValid = true;
+          const updated = currentPasscodes.map((p) => {
+            if (p.id === found.id || p.code.toUpperCase() === passcodeCode.toUpperCase()) {
+              return {
+                ...p,
+                isUsed: true,
+                usedByStudentName: `${studentName} (${currentUser?.code || 'HS-VAN'})`,
+                usedAt: formattedDate,
+              };
+            }
+            return p;
+          });
+          return { ...e, passcodes: updated };
+        }
+        return e;
       })
     );
+
+    return isValid;
   };
 
   const handleSubmitExam = (submission: ExamSubmission) => {
@@ -198,8 +229,8 @@ export default function App() {
       <ExamTakingRoom
         exam={activeExamTaking}
         currentUser={currentUser}
-        onExit={() => setActiveExamTaking(null)}
-        onSubmitExam={handleSubmitExam}
+        onCancel={() => setActiveExamTaking(null)}
+        onFinishExam={handleSubmitExam}
       />
     );
   }
@@ -210,7 +241,7 @@ export default function App() {
       exams.find((e) => e.id === viewingResult.examId) || exams[0] || INITIAL_EXAMS[0];
 
     return (
-      <div className="min-h-screen bg-[#F5F7FA] flex">
+      <div className="min-h-screen bg-[#F8FAFC] flex">
         <Sidebar
           currentUser={currentUser}
           onLogout={handleLogout}
@@ -237,52 +268,14 @@ export default function App() {
             <ExamResultView
               submission={viewingResult}
               exam={targetExam}
-              onRetakeExam={() => {
-                setViewingResult(null);
-                handleStartExam(targetExam);
-              }}
               onBackToCatalog={() => {
                 setViewingResult(null);
-                setActiveTab('student_exams');
+                if (currentUser.role === 'STUDENT') {
+                  setActiveTab('student_exams');
+                } else {
+                  setActiveTab('teacher_grading');
+                }
               }}
-            />
-          </main>
-        </div>
-      </div>
-    );
-  }
-
-  // Active question matrix analytics view
-  if (analyticsExam) {
-    return (
-      <div className="min-h-screen bg-[#F5F7FA] flex">
-        <Sidebar
-          currentUser={currentUser}
-          onLogout={handleLogout}
-          activeTab={activeTab}
-          onSelectTab={(tab) => {
-            setAnalyticsExam(null);
-            setActiveTab(tab);
-          }}
-          onCreateExam={handleCreateNewExam}
-        />
-        <div className="flex-1 flex flex-col min-w-0">
-          <div className="lg:hidden">
-            <Navbar
-              currentUser={currentUser}
-              onLogout={handleLogout}
-              activeTab={activeTab}
-              onSelectTab={(tab) => {
-                setAnalyticsExam(null);
-                setActiveTab(tab);
-              }}
-            />
-          </div>
-          <main className="flex-1 p-4 sm:p-8 overflow-y-auto">
-            <QuestionMatrixAnalytics
-              exam={analyticsExam}
-              submissions={submissions}
-              onBack={() => setAnalyticsExam(null)}
             />
           </main>
         </div>
@@ -291,7 +284,7 @@ export default function App() {
   }
 
   return (
-    <div className="min-h-screen bg-[#F5F7FA] font-sans text-slate-800 flex">
+    <div className="min-h-screen bg-[#F8FAFC] font-sans text-slate-800 flex">
       {/* Left Bento Sidebar on Desktop */}
       <Sidebar
         currentUser={currentUser}
@@ -325,23 +318,26 @@ export default function App() {
               submissions={submissions}
               currentUser={currentUser}
               onViewExams={() => setActiveTab('teacher_exams')}
+              onCreateExam={handleCreateNewExam}
+              onEditExam={handleEditExam}
+              onDeleteExam={handleDeleteExam}
               onResetSystemData={handleResetSystemData}
               onExportSystemData={handleExportSystemData}
             />
           )}
 
           {/* TEACHER / ADMIN EXAM & GRADING TABS */}
-          {(currentUser.role === 'TEACHER' || currentUser.role === 'ADMIN') && activeTab === 'teacher_dashboard' && currentUser.role === 'TEACHER' && (
+          {(currentUser.role === 'TEACHER' || currentUser.role === 'ADMIN') && activeTab === 'teacher_dashboard' && (
             <TeacherDashboard
               exams={exams}
               submissions={submissions}
               currentUser={currentUser}
               onCreateExam={handleCreateNewExam}
-              onUploadDoc={handleUploadExamDoc}
+              onUploadDoc={handleUploadDoc}
               onEditExam={handleEditExam}
+              onDeleteExam={handleDeleteExam}
               onViewSubmissions={() => setActiveTab('teacher_grading')}
               onOpenGrading={handleOpenGrading}
-              onViewAnalytics={handleViewAnalytics}
               onManagePasscodes={(exam) => setPasscodeExamModal(exam)}
             />
           )}
@@ -352,11 +348,11 @@ export default function App() {
               submissions={submissions}
               currentUser={currentUser}
               onCreateExam={handleCreateNewExam}
-              onUploadDoc={handleUploadExamDoc}
+              onUploadDoc={handleUploadDoc}
               onEditExam={handleEditExam}
+              onDeleteExam={handleDeleteExam}
               onViewSubmissions={() => setActiveTab('teacher_grading')}
               onOpenGrading={handleOpenGrading}
-              onViewAnalytics={handleViewAnalytics}
               onManagePasscodes={(exam) => setPasscodeExamModal(exam)}
             />
           )}
@@ -396,12 +392,12 @@ export default function App() {
         <footer className="border-t border-slate-200/80 py-5 text-center text-xs text-slate-400 mt-auto bg-white/50">
           <div className="max-w-7xl mx-auto px-4 flex flex-col sm:flex-row items-center justify-between gap-2">
             <div className="flex items-center gap-2">
-              <span className="font-bold text-[#00418C]">V-SAT FPT Education</span>
+              <span className="font-bold text-[#1E3A8A]">Hệ Thống Khảo Thí & Luyện Thi Môn Ngữ Văn</span>
               <span>•</span>
-              <span>Bento Grid Examination System</span>
+              <span>Đọc Hiểu & Viết Đoạn Văn</span>
             </div>
             <p className="text-[11px] text-slate-400">
-              Cấu trúc 21 câu • 150 điểm • Đánh giá năng lực tuyển sinh 2026
+              Biết điểm & Lý thuyết vận dụng trắc nghiệm ngay • Giáo viên chấm và nhận xét đoạn văn
             </p>
           </div>
         </footer>
@@ -410,16 +406,30 @@ export default function App() {
       {/* Modals */}
       {showExamEditorModal && (
         <ExamEditorModal
+          isOpen={showExamEditorModal}
           initialExam={editingExam}
+          currentTeacherName={currentUser.name}
           onClose={() => setShowExamEditorModal(false)}
           onSave={handleSaveExam}
+          onDelete={handleDeleteExam}
+        />
+      )}
+
+      {showDocUploadModal && (
+        <DocUploadModal
+          isOpen={showDocUploadModal}
+          currentTeacherName={currentUser.name}
+          onClose={() => setShowDocUploadModal(false)}
+          onSaveExam={handleSaveExam}
         />
       )}
 
       {gradingSubmission && (
         <EssayGradingModal
+          isOpen={!!gradingSubmission}
           submission={gradingSubmission}
-          exam={exams.find((e) => e.id === gradingSubmission.examId)}
+          exam={exams.find((e) => e.id === gradingSubmission.examId) || exams[0]}
+          currentTeacherName={currentUser.name}
           onClose={() => setGradingSubmission(null)}
           onSaveGrading={handleSaveGrading}
         />
@@ -435,4 +445,3 @@ export default function App() {
     </div>
   );
 }
-

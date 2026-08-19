@@ -3,17 +3,17 @@ import {
   LayoutDashboard, 
   BookOpen, 
   Users, 
-  BarChart2, 
-  Sparkles, 
   GraduationCap, 
-  Layers, 
   FileCheck, 
   PlusCircle, 
   Award,
   LogOut,
   ShieldCheck,
-  Sliders,
-  Activity
+  Feather,
+  Sparkles,
+  HelpCircle,
+  Clock,
+  KeyRound
 } from 'lucide-react';
 import { UserProfile } from '../types/vsat';
 
@@ -33,7 +33,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
   onCreateExam,
 }) => {
   return (
-    <aside className="w-64 bg-[#00418C] text-white hidden lg:flex flex-col p-6 space-y-6 shrink-0 h-screen sticky top-0 overflow-y-auto select-none border-r border-[#003370] z-20">
+    <aside className="w-64 bg-[#1E3A8A] text-white hidden lg:flex flex-col p-6 space-y-6 shrink-0 h-screen sticky top-0 overflow-y-auto select-none border-r border-[#1E40AF] z-20">
       {/* Brand Header */}
       <div 
         className="flex items-center space-x-3 cursor-pointer" 
@@ -43,19 +43,19 @@ export const Sidebar: React.FC<SidebarProps> = ({
           else onSelectTab('student_exams');
         }}
       >
-        <div className="w-10 h-10 bg-[#F37021] rounded-xl flex items-center justify-center font-black text-xl shadow-md text-white">
-          F
+        <div className="w-10 h-10 bg-[#EA580C] rounded-2xl flex items-center justify-center font-black text-xl shadow-md text-white">
+          <Feather className="w-6 h-6" />
         </div>
         <div className="leading-tight">
-          <span className="block font-bold text-lg tracking-tight text-white">V-SAT</span>
-          <span className="text-[10px] text-blue-200 uppercase tracking-widest font-semibold">
-            FPT Education
+          <span className="block font-black text-lg tracking-tight text-white">NGỮ VĂN</span>
+          <span className="text-[10px] text-blue-200 uppercase tracking-widest font-bold">
+            Khảo Thí & Luyện Thi
           </span>
         </div>
       </div>
 
       {/* Role Badge Indicator */}
-      <div className="px-3 py-1.5 rounded-xl bg-white/10 text-xs font-bold text-blue-100 flex items-center justify-between border border-white/10">
+      <div className="px-3 py-1.5 rounded-2xl bg-white/10 text-xs font-bold text-blue-100 flex items-center justify-between border border-white/10">
         <span className="flex items-center gap-1.5">
           {currentUser.role === 'ADMIN' && (
             <>
@@ -64,16 +64,16 @@ export const Sidebar: React.FC<SidebarProps> = ({
           )}
           {currentUser.role === 'TEACHER' && (
             <>
-              <GraduationCap className="w-3.5 h-3.5 text-[#F37021]" /> Giảng Viên Khảo Thí
+              <GraduationCap className="w-3.5 h-3.5 text-amber-300" /> Giáo Viên Ngữ Văn
             </>
           )}
           {currentUser.role === 'STUDENT' && (
             <>
-              <Award className="w-3.5 h-3.5 text-amber-300" /> Thí Sinh V-SAT
+              <Award className="w-3.5 h-3.5 text-amber-300" /> Thí Sinh / Học Sinh
             </>
           )}
         </span>
-        <span className="text-[10px] px-1.5 py-0.5 rounded-md bg-[#F37021] text-white font-black">
+        <span className="text-[10px] px-2 py-0.5 rounded-md bg-[#EA580C] text-white font-black">
           2026
         </span>
       </div>
@@ -85,38 +85,38 @@ export const Sidebar: React.FC<SidebarProps> = ({
           <>
             <button
               onClick={() => onSelectTab('admin_dashboard')}
-              className={`w-full p-3 rounded-2xl flex items-center space-x-3 font-semibold text-sm transition-all cursor-pointer ${
+              className={`w-full p-3 rounded-2xl flex items-center space-x-3 font-bold text-xs transition-all cursor-pointer ${
                 activeTab === 'admin_dashboard'
-                  ? 'bg-white/20 text-white shadow-xs font-bold'
+                  ? 'bg-white/20 text-white shadow-xs'
                   : 'text-blue-100 hover:bg-white/10 hover:text-white'
               }`}
             >
-              <LayoutDashboard className="w-5 h-5 text-indigo-300" />
+              <LayoutDashboard className="w-4 h-4 text-indigo-300" />
               <span>Quản Trị Trung Tâm</span>
             </button>
 
             <button
               onClick={() => onSelectTab('teacher_exams')}
-              className={`w-full p-3 rounded-2xl flex items-center space-x-3 font-semibold text-sm transition-all cursor-pointer ${
+              className={`w-full p-3 rounded-2xl flex items-center space-x-3 font-bold text-xs transition-all cursor-pointer ${
                 activeTab === 'teacher_exams'
-                  ? 'bg-white/20 text-white shadow-xs font-bold'
+                  ? 'bg-white/20 text-white shadow-xs'
                   : 'text-blue-100 hover:bg-white/10 hover:text-white'
               }`}
             >
-              <BookOpen className="w-5 h-5 text-orange-300" />
-              <span>Toàn bộ Đề thi (21 câu)</span>
+              <BookOpen className="w-4 h-4 text-amber-300" />
+              <span>Tất Cả Đề Thi Ngữ Văn</span>
             </button>
 
             <button
               onClick={() => onSelectTab('teacher_grading')}
-              className={`w-full p-3 rounded-2xl flex items-center space-x-3 font-semibold text-sm transition-all cursor-pointer ${
+              className={`w-full p-3 rounded-2xl flex items-center space-x-3 font-bold text-xs transition-all cursor-pointer ${
                 activeTab === 'teacher_grading'
-                  ? 'bg-white/20 text-white shadow-xs font-bold'
+                  ? 'bg-white/20 text-white shadow-xs'
                   : 'text-blue-100 hover:bg-white/10 hover:text-white'
               }`}
             >
-              <FileCheck className="w-5 h-5 text-emerald-300" />
-              <span>Tất cả Bài nộp thí sinh</span>
+              <FileCheck className="w-4 h-4 text-emerald-300" />
+              <span>Tất Cả Bài Nộp Của HS</span>
             </button>
           </>
         )}
@@ -126,38 +126,26 @@ export const Sidebar: React.FC<SidebarProps> = ({
           <>
             <button
               onClick={() => onSelectTab('teacher_dashboard')}
-              className={`w-full p-3 rounded-2xl flex items-center space-x-3 font-semibold text-sm transition-all cursor-pointer ${
+              className={`w-full p-3 rounded-2xl flex items-center space-x-3 font-bold text-xs transition-all cursor-pointer ${
                 activeTab === 'teacher_dashboard'
-                  ? 'bg-white/20 text-white shadow-xs font-bold'
+                  ? 'bg-white/20 text-white shadow-xs'
                   : 'text-blue-100 hover:bg-white/10 hover:text-white'
               }`}
             >
-              <LayoutDashboard className="w-5 h-5 text-amber-300" />
-              <span>Dashboard Giáo Viên</span>
-            </button>
-
-            <button
-              onClick={() => onSelectTab('teacher_exams')}
-              className={`w-full p-3 rounded-2xl flex items-center space-x-3 font-semibold text-sm transition-all cursor-pointer ${
-                activeTab === 'teacher_exams'
-                  ? 'bg-white/20 text-white shadow-xs font-bold'
-                  : 'text-blue-100 hover:bg-white/10 hover:text-white'
-              }`}
-            >
-              <BookOpen className="w-5 h-5 text-orange-300" />
-              <span>Ngân hàng đề 21 câu</span>
+              <LayoutDashboard className="w-4 h-4 text-amber-300" />
+              <span>Quản Lý Đề & Mật Khẩu</span>
             </button>
 
             <button
               onClick={() => onSelectTab('teacher_grading')}
-              className={`w-full p-3 rounded-2xl flex items-center space-x-3 font-semibold text-sm transition-all cursor-pointer ${
+              className={`w-full p-3 rounded-2xl flex items-center space-x-3 font-bold text-xs transition-all cursor-pointer ${
                 activeTab === 'teacher_grading'
-                  ? 'bg-white/20 text-white shadow-xs font-bold'
+                  ? 'bg-white/20 text-white shadow-xs'
                   : 'text-blue-100 hover:bg-white/10 hover:text-white'
               }`}
             >
-              <FileCheck className="w-5 h-5 text-emerald-300" />
-              <span>Chấm thi & Bài nộp</span>
+              <FileCheck className="w-4 h-4 text-emerald-300" />
+              <span>Chấm Điểm Đoạn Văn</span>
             </button>
           </>
         )}
@@ -167,84 +155,64 @@ export const Sidebar: React.FC<SidebarProps> = ({
           <>
             <button
               onClick={() => onSelectTab('student_exams')}
-              className={`w-full p-3 rounded-2xl flex items-center space-x-3 font-semibold text-sm transition-all cursor-pointer ${
+              className={`w-full p-3 rounded-2xl flex items-center space-x-3 font-bold text-xs transition-all cursor-pointer ${
                 activeTab === 'student_exams'
-                  ? 'bg-white/20 text-white shadow-xs font-bold'
+                  ? 'bg-white/20 text-white shadow-xs'
                   : 'text-blue-100 hover:bg-white/10 hover:text-white'
               }`}
             >
-              <BookOpen className="w-5 h-5 text-amber-300" />
-              <span>Phòng thi V-SAT</span>
+              <BookOpen className="w-4 h-4 text-amber-300" />
+              <span>Danh Sách Đề Khảo Sát</span>
             </button>
 
             <button
               onClick={() => onSelectTab('student_history')}
-              className={`w-full p-3 rounded-2xl flex items-center space-x-3 font-semibold text-sm transition-all cursor-pointer ${
+              className={`w-full p-3 rounded-2xl flex items-center space-x-3 font-bold text-xs transition-all cursor-pointer ${
                 activeTab === 'student_history'
-                  ? 'bg-white/20 text-white shadow-xs font-bold'
+                  ? 'bg-white/20 text-white shadow-xs'
                   : 'text-blue-100 hover:bg-white/10 hover:text-white'
               }`}
             >
-              <FileCheck className="w-5 h-5 text-emerald-300" />
-              <span>Lịch sử & Điểm số</span>
+              <FileCheck className="w-4 h-4 text-emerald-300" />
+              <span>Lịch Sử Bài Đã Làm</span>
             </button>
           </>
         )}
 
-        <button
-          onClick={() => onSelectTab('structure_guide')}
-          className={`w-full p-3 rounded-2xl flex items-center space-x-3 font-semibold text-sm transition-all cursor-pointer ${
-            activeTab === 'structure_guide'
-              ? 'bg-white/20 text-white shadow-xs font-bold'
-              : 'text-blue-100 hover:bg-white/10 hover:text-white'
-          }`}
-        >
-          <Layers className="w-5 h-5 text-cyan-300" />
-          <span>Cấu trúc chuẩn 21 câu</span>
-        </button>
+        {/* SHARED GENERAL INFO */}
+        <div className="pt-3 border-t border-white/10 space-y-1">
+          <button
+            onClick={() => onSelectTab('structure_guide')}
+            className={`w-full p-3 rounded-2xl flex items-center space-x-3 font-bold text-xs transition-all cursor-pointer ${
+              activeTab === 'structure_guide'
+                ? 'bg-white/20 text-white shadow-xs'
+                : 'text-blue-100 hover:bg-white/10 hover:text-white'
+            }`}
+          >
+            <HelpCircle className="w-4 h-4 text-amber-300" />
+            <span>Cấu Trúc Đề Môn Ngữ Văn</span>
+          </button>
+        </div>
       </nav>
 
-      {/* Quick Action Button for Teacher or Admin */}
-      {(currentUser.role === 'TEACHER' || currentUser.role === 'ADMIN') && onCreateExam && (
-        <button
-          onClick={onCreateExam}
-          className="w-full py-3 px-4 bg-[#F37021] hover:bg-[#e0590c] text-white rounded-2xl font-bold text-xs shadow-lg shadow-orange-950/20 hover:scale-[1.02] active:scale-95 transition-all flex items-center justify-center gap-2 cursor-pointer"
-        >
-          <PlusCircle className="w-4 h-4" />
-          Tạo Đề Thi Mới
-        </button>
-      )}
-
-      {/* Real User Profile Card */}
-      <div className="pt-3 border-t border-white/10 space-y-3">
-        <div className="bg-white/10 p-3.5 rounded-2xl border border-white/10 space-y-2">
-          <div className="flex items-center gap-2.5 min-w-0">
-            <div className="w-10 h-10 rounded-xl bg-white/20 text-amber-300 flex items-center justify-center font-black text-sm border border-white/20 shrink-0">
-              {currentUser.name.charAt(0).toUpperCase()}
-            </div>
-            <div className="min-w-0 flex-1">
-              <p className="text-[10px] text-blue-200 uppercase font-bold tracking-wider">
-                {currentUser.role === 'ADMIN' ? '🛠️ Quản trị viên' : currentUser.role === 'TEACHER' ? '👨‍🏫 Giáo viên' : '🎓 Thí sinh'}
-              </p>
-              <p className="font-extrabold text-sm text-white truncate">{currentUser.name}</p>
-              <p className="text-[10px] text-amber-300 font-mono font-bold truncate">
-                Mã: {currentUser.code}
-              </p>
-            </div>
+      {/* User Info & Logout footer */}
+      <div className="pt-4 border-t border-white/10 space-y-3">
+        <div className="flex items-center space-x-3">
+          <div className="w-10 h-10 rounded-2xl bg-white/20 flex items-center justify-center font-bold text-sm text-white">
+            {currentUser.name.charAt(0)}
           </div>
-          {currentUser.department && (
-            <p className="text-[10px] text-blue-200 truncate pt-1 border-t border-white/10">
-              {currentUser.department}
-            </p>
-          )}
+          <div className="overflow-hidden">
+            <p className="text-xs font-bold text-white truncate">{currentUser.name}</p>
+            <p className="text-[10px] text-blue-200 font-mono truncate">{currentUser.code || currentUser.email}</p>
+          </div>
         </div>
 
         <button
           onClick={onLogout}
-          className="w-full py-2.5 px-3 rounded-xl bg-white/5 hover:bg-white/15 text-blue-100 hover:text-white text-xs font-bold transition-colors flex items-center justify-center gap-2 cursor-pointer border border-white/10"
+          className="w-full py-2.5 px-3 rounded-xl bg-white/10 hover:bg-rose-600/80 text-white text-xs font-bold transition-all flex items-center justify-center space-x-2 cursor-pointer"
         >
-          <LogOut className="w-3.5 h-3.5 text-rose-300" />
-          <span>Đăng xuất / Đổi tài khoản</span>
+          <LogOut className="w-4 h-4" />
+          <span>Đăng Xuất</span>
         </button>
       </div>
     </aside>

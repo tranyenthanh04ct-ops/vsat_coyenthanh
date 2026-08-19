@@ -1,181 +1,120 @@
 export type Role = 'ADMIN' | 'TEACHER' | 'STUDENT';
 
-export type Subject = 
-  | 'Toán học'
-  | 'Vật lý'
-  | 'Hóa học'
-  | 'Sinh học'
-  | 'Tiếng Anh'
-  | 'Lịch sử'
-  | 'Địa lí'
-  | 'GD Kinh tế & Pháp luật'
-  | 'Tin học';
+export type Subject = 'Ngữ văn';
 
-export type QuestionType = 'TRUE_FALSE' | 'MATCHING' | 'GROUPED_MCQ' | 'SHORT_ANSWER' | 'ESSAY';
-
-export interface TrueFalseSubItem {
-  id: string;
-  label: 'a' | 'b' | 'c' | 'd';
-  text: string;
-  correctAnswer: boolean; // true = Đúng, false = Sai
-  explanation?: string;
-}
-
-export interface TrueFalseQuestion {
-  id: string; // "q1" .. "q9"
-  questionNumber: number; // 1 .. 9
-  type: 'TRUE_FALSE';
-  stem: string;
-  items: TrueFalseSubItem[]; // exactly 4 items
-  imageOrDiagram?: string;
-  totalPoints: number; // 6 points max per question (1/4 = 1pt, 2/4 = 2pt, 3/4 = 3pt, 4/4 = 6pt)
-}
-
-export interface MatchingLeftItem {
-  id: string;
-  label: string; // "1", "2", "3", "4"
+export interface LiteratureOption {
+  id: 'A' | 'B' | 'C' | 'D';
   text: string;
 }
 
-export interface MatchingRightOption {
+export interface LiteratureQuestion {
   id: string;
-  label: string; // "A", "B", "C", "D", "E"
-  text: string;
+  questionNumber: number;
+  stem: string; // Nội dung câu hỏi trắc nghiệm
+  options: LiteratureOption[];
+  correctOption: 'A' | 'B' | 'C' | 'D';
+  explanation: string; // Lời giải thích chi tiết nếu sai
+  appliedTheory: string; // Lý thuyết vận dụng / Kiến thức trọng tâm của câu
+  praiseMessage: string; // Lời khen ngợi khi HS chọn đúng
+  points: number; // Điểm của câu trắc nghiệm (ví dụ: 1.0đ)
 }
 
-export interface MatchingQuestion {
-  id: string; // "q10" .. "q14"
-  questionNumber: number; // 10 .. 14
-  type: 'MATCHING';
-  stem: string;
-  leftItems: MatchingLeftItem[]; // 4 items
-  rightOptions: MatchingRightOption[]; // 4-5 options
-  correctMatches: Record<string, string>; // leftId -> rightId
-  explanations?: Record<string, string>;
-  totalPoints: number; // 6 points (1.5 pts per matched item)
-}
-
-export interface McqOption {
+export interface EssayRubricCriteria {
   id: string;
-  label: 'A' | 'B' | 'C' | 'D';
-  text: string;
+  criteriaName: string;
+  maxScore: number;
+  description: string;
 }
 
-export interface GroupedMcqQuestion {
-  id: string; // "q15" .. "q20"
-  questionNumber: number; // 15 .. 20
-  type: 'GROUPED_MCQ';
-  groupId: string; // "group_1", "group_2"
-  groupTitle: string;
-  groupContext: string; // Paragraph / table / chart info
-  groupImage?: string;
-  stem: string;
-  options: McqOption[]; // 4 options
-  correctOptionId: string;
-  explanation?: string;
-  totalPoints: number; // 6 points per question
-}
-
-export interface ShortAnswerSubItem {
-  id: string; // "q21_1" .. "q21_5"
-  subNumber: number; // 1 .. 5
-  prompt: string;
-  acceptedAnswers: string[]; // for auto grading: exact strings or numeric values
-  sampleAnswer: string;
-  explanation?: string;
-  rubricGuide?: string;
-  maxPoints: number; // 6 points each
-}
-
-export interface EssayPromptItem {
+export interface LiteratureEssayPrompt {
   id: string;
-  subNumber: number;
-  prompt: string;
-  guidelines: string;
-  rubricCriteria: {
-    name: string;
-    maxPoints: number;
-    description: string;
-  }[];
-  maxPoints: number;
+  questionNumber: number;
+  prompt: string; // Đề bài viết đoạn văn (khoảng 200 chữ)
+  rubric: EssayRubricCriteria[];
+  sampleGuide?: string; // Hướng dẫn chấm / Gợi ý dàn ý của GV
+  maxScore: number; // Điểm tối đa phần đoạn văn (ví dụ: 3.0 điểm)
+  minWords?: number;
+  maxWords?: number;
 }
 
-export interface ShortOrEssayQuestion {
-  id: string; // "q21"
-  questionNumber: number; // 21
-  type: 'SHORT_ANSWER' | 'ESSAY';
-  stem: string;
-  shortAnswerItems?: ShortAnswerSubItem[]; // 5 sub-questions, 6 pts each = 30 pts
-  essayItems?: EssayPromptItem[]; // Or essay tasks totaling 30 pts
-  totalPoints: number; // 30 points
+export interface LiteratureReadingPassage {
+  title?: string;
+  author?: string;
+  source?: string;
+  genre?: 'Thơ' | 'Văn xuôi' | 'Nghị luận xã hội' | 'Văn bản thông tin' | 'Kịch' | string;
+  content: string; // Toàn văn ngữ liệu đọc hiểu do giáo viên cung cấp
 }
-
-export type VsatQuestion = TrueFalseQuestion | MatchingQuestion | GroupedMcqQuestion | ShortOrEssayQuestion;
 
 export interface ExamPasscode {
-  code: string; // e.g. "FPT-9281"
+  id: string;
+  code: string;
   createdAt: string;
   isUsed: boolean;
   usedByStudentId?: string;
   usedByStudentName?: string;
   usedAt?: string;
+  note?: string;
 }
 
 export interface Exam {
   id: string;
-  title: string;
   code: string;
+  title: string;
   subject: Subject;
   description: string;
-  targetYear: string;
   durationMinutes: number;
-  totalQuestions: number; // 21
-  totalPoints: number; // 150
-  passingScore: number;
-  author: string;
+  totalPoints: number;
+  mcqPoints: number;
+  essayPoints: number;
+  createdBy: string;
+  teacherCode?: string;
   createdAt: string;
-  isPublished: boolean;
-  shuffleQuestions?: boolean;
+  updatedAt: string;
+  status: 'DRAFT' | 'PUBLISHED' | 'ARCHIVED';
+  
+  readingPassage: LiteratureReadingPassage;
+  questions: LiteratureQuestion[];
+  essayPrompt: LiteratureEssayPrompt;
   passcodes?: ExamPasscode[];
-  questions: VsatQuestion[];
-  stats?: {
-    totalTakers: number;
-    averageScore: number;
-    highestScore: number;
-    lowestScore: number;
-    passRate: number;
-  };
 }
 
 export interface StudentAnswers {
-  // Part 1: qId -> { itemId -> boolean (true/false/null) }
-  part1: Record<string, Record<string, boolean | null>>;
-  // Part 2: qId -> { leftId -> rightId }
-  part2: Record<string, Record<string, string>>;
-  // Part 3: qId -> selectedOptionId ("A"|"B"|"C"|"D")
-  part3: Record<string, string>;
-  // Part 4: itemId -> text answer
-  part4: Record<string, string>;
+  mcqAnswers: Record<string, string>;
+  essayText: string;
+  wordCount: number;
 }
 
 export interface QuestionGradingDetail {
-  questionNumber: number;
-  type: QuestionType;
-  earnedPoints: number;
-  maxPoints: number;
-  correctSubCount?: number;
-  totalSubCount?: number;
-  isFullyCorrect: boolean;
-  studentAnswer: any;
-  correctAnswer: any;
-  feedback?: string;
+  questionId: string;
+  questionNumber?: number;
+  chosenOption?: string;
+  userAnswer?: string;
+  correctOption?: string;
+  correctAnswer?: string;
+  isCorrect: boolean;
+  pointsEarned?: number;
+  pointsAwarded?: number;
+  maxPoints?: number;
+  explanation: string;
+  appliedTheory: string;
+  praiseMessage: string;
+}
+
+export interface EssayGradingResult {
+  status: 'PENDING_TEACHER_REVIEW' | 'GRADED';
+  score?: number;
+  teacherFeedback?: string;
+  gradedAt?: string;
+  gradedBy?: string;
+  criteriaScores?: Record<string, number>;
 }
 
 export interface ExamSubmission {
   id: string;
   examId: string;
   examTitle: string;
-  subject: Subject;
+  examCode?: string;
+  subject?: Subject;
   studentId: string;
   studentName: string;
   studentCode: string;
@@ -184,21 +123,26 @@ export interface ExamSubmission {
   startedAt: string;
   submittedAt: string;
   durationSeconds: number;
+  flaggedQuestions?: string[];
+  gradeRank?: string;
+  status: 'SUBMITTED' | 'GRADED' | 'AUTO_GRADED_PENDING_ESSAY';
+  
   answers: StudentAnswers;
-  flaggedQuestions: string[]; // List of question IDs marked for review
+
   scores: {
-    part1Score: number; // Max 54
-    part2Score: number; // Max 30
-    part3Score: number; // Max 36
-    part4Score: number; // Max 30
-    totalScore: number; // Max 150
-    percentage: number;
+    mcqScore: number;
+    maxMcqScore?: number;
+    essayScore?: number;
+    maxEssayScore?: number;
+    totalScore: number;
+    maxTotalScore?: number;
+    percentage?: number;
+    correctMcqCount?: number;
+    totalMcqQuestions?: number;
   };
-  details: Record<string, QuestionGradingDetail>;
-  essayManualScores?: Record<string, { score: number; comment: string }>;
-  teacherFeedback?: string;
-  status: 'AUTO_GRADED' | 'PENDING_ESSAY_REVIEW' | 'GRADED';
-  gradeRank: 'Xuất sắc' | 'Giỏi' | 'Khá' | 'Trung bình' | 'Yếu';
+
+  mcqDetails: Record<string, QuestionGradingDetail>;
+  essayGrading: EssayGradingResult;
 }
 
 export interface UserProfile {
@@ -207,8 +151,8 @@ export interface UserProfile {
   email: string;
   role: Role;
   avatar: string;
-  code: string; // e.g. GV-FPT-042 or SE180234
-  campus?: string; // e.g. "FPT University Quy Nhon", "FPT University Hanoi", "FPT University Da Nang", "FPT University Can Tho", "FPT University HCMC"
+  code: string;
+  campus?: string;
   department?: string;
   className?: string;
 }
@@ -244,4 +188,3 @@ export interface UserAccountItem {
   createdAt: string;
   status: 'ACTIVE' | 'LOCKED';
 }
-

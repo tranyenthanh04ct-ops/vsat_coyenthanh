@@ -4,21 +4,17 @@ import {
   Clock, 
   Award, 
   CheckCircle2, 
-  ChevronRight, 
-  Sparkles, 
+  KeyRound, 
+  Lock, 
   Search, 
-  Filter, 
-  Play, 
-  Layers, 
-  CheckCircle,
+  Sparkles, 
+  ArrowRight,
+  Eye,
   FileText,
-  Target,
-  Zap,
-  TrendingUp,
-  Lock,
-  KeyRound
+  Feather,
+  AlertCircle
 } from 'lucide-react';
-import { Exam, ExamSubmission, UserProfile, Subject } from '../../types/vsat';
+import { Exam, ExamSubmission, UserProfile } from '../../types/vsat';
 import { StudentPasscodePromptModal } from './StudentPasscodePromptModal';
 
 interface StudentExamCatalogProps {
@@ -27,7 +23,7 @@ interface StudentExamCatalogProps {
   currentUser: UserProfile;
   onStartExam: (exam: Exam) => void;
   onViewResult: (submission: ExamSubmission) => void;
-  onBurnPasscode: (examId: string, passcodeUsed: string) => void;
+  onBurnPasscode: (examId: string, passcodeCode: string, studentName: string) => boolean;
 }
 
 export const StudentExamCatalog: React.FC<StudentExamCatalogProps> = ({
@@ -38,209 +34,170 @@ export const StudentExamCatalog: React.FC<StudentExamCatalogProps> = ({
   onViewResult,
   onBurnPasscode,
 }) => {
-  const [selectedSubject, setSelectedSubject] = useState<string>('ALL');
   const [searchTerm, setSearchTerm] = useState<string>('');
-  const [promptingPasscodeExam, setPromptingPasscodeExam] = useState<Exam | null>(null);
+  const [selectedExamForPasscode, setSelectedExamForPasscode] = useState<Exam | null>(null);
 
-  // Find user's submissions
-  const userSubmissions = submissions.filter((s) => s.studentId === currentUser.id);
+  const studentSubmissions = submissions.filter(s => s.studentId === currentUser.id);
 
-  const publishedExams = exams.filter((exam) => exam.isPublished);
+  const filteredExams = exams.filter(e =>
+    e.title.toLowerCase().includes(searchTerm.toLowerCase()) ||
+    e.code.toLowerCase().includes(searchTerm.toLowerCase()) ||
+    e.createdBy.toLowerCase().includes(searchTerm.toLowerCase())
+  );
 
-  const filteredExams = publishedExams.filter((exam) => {
-    const matchesSubject = selectedSubject === 'ALL' || exam.subject === selectedSubject;
-    const matchesSearch =
-      exam.title.toLowerCase().includes(searchTerm.toLowerCase()) ||
-      exam.code.toLowerCase().includes(searchTerm.toLowerCase());
-    return matchesSubject && matchesSearch;
-  });
-
-  const bestScore = userSubmissions.length > 0
-    ? Math.max(...userSubmissions.map((s) => s.scores.totalScore))
-    : 0;
-
-  const handleRequestStartExam = (exam: Exam) => {
-    setPromptingPasscodeExam(exam);
+  const handleStartExamClick = (exam: Exam) => {
+    setSelectedExamForPasscode(exam);
   };
 
-  const handlePasscodeSuccess = (codeUsed: string) => {
-    if (!promptingPasscodeExam) return;
-    const examToStart = promptingPasscodeExam;
-    onBurnPasscode(examToStart.id, codeUsed);
-    setPromptingPasscodeExam(null);
-    onStartExam(examToStart);
+  const handleVerifyPasscode = (code: string): boolean => {
+    if (!selectedExamForPasscode) return false;
+    const success = onBurnPasscode(selectedExamForPasscode.id, code, currentUser.name);
+    if (success) {
+      const examToStart = selectedExamForPasscode;
+      setSelectedExamForPasscode(null);
+      onStartExam(examToStart);
+      return true;
+    }
+    return false;
   };
 
   return (
-    <div className="space-y-6 animate-in fade-in duration-300">
-      {/* Bento Grid Header */}
-      <header className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
-        <div>
-          <h1 className="text-2xl sm:text-3xl font-black text-[#00418C] tracking-tight">
-            Phòng Thi & Khảo Thí V-SAT
+    <div className="space-y-6">
+      {/* Student Welcome Banner */}
+      <div className="bg-gradient-to-r from-[#1E3A8A] via-[#1D4ED8] to-[#EA580C] rounded-3xl p-6 sm:p-8 text-white shadow-xl flex flex-col md:flex-row items-start md:items-center justify-between gap-6 relative overflow-hidden">
+        <div className="space-y-2 max-w-2xl relative z-10">
+          <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/20 backdrop-blur-md text-xs font-bold text-amber-300">
+            <Feather className="w-3.5 h-3.5" /> Phòng Khảo Thí Môn Ngữ Văn
+          </div>
+          <h1 className="text-2xl sm:text-3xl font-black tracking-tight text-white">
+            Chào {currentUser.name}
           </h1>
-          <p className="text-slate-500 text-xs sm:text-sm mt-0.5">
-            Thí sinh <strong className="text-slate-800">{currentUser.name}</strong> ({currentUser.code}) • Tuyển sinh FPT Education 2026
+          <p className="text-xs sm:text-sm text-blue-100 leading-relaxed">
+            Làm bài trắc nghiệm Đọc hiểu để biết điểm số, lời khen ngợi và <strong>Lý thuyết vận dụng trọng tâm ngay</strong>. Đoạn văn 200 chữ sẽ được Giáo viên chấm và gửi nhận xét sau.
           </p>
         </div>
 
-        <div className="flex items-center gap-2">
-          <span className="px-3.5 py-1.5 rounded-full bg-[#F37021]/10 text-[#F37021] font-extrabold text-xs border border-[#F37021]/20 flex items-center gap-1.5">
-            <Lock className="w-3.5 h-3.5" /> Yêu cầu Mật khẩu 1 lần (GV cấp)
-          </span>
-        </div>
-      </header>
-
-      {/* Bento Stats Grid for Student */}
-      <div className="grid grid-cols-1 sm:grid-cols-3 gap-5">
-        {/* Tile 1: Exams Completed */}
-        <div className="bg-white p-5 rounded-3xl shadow-sm border border-slate-100 flex items-center gap-4">
-          <div className="w-12 h-12 rounded-2xl bg-blue-50 text-[#00418C] flex items-center justify-center font-bold shrink-0">
-            <CheckCircle2 className="w-6 h-6" />
-          </div>
-          <div>
-            <p className="text-2xl font-black text-[#00418C]">{userSubmissions.length} Đề</p>
-            <p className="text-xs text-slate-400 font-medium">Đã hoàn thành bài thi</p>
+        {/* Quick status box */}
+        <div className="bg-white/10 backdrop-blur-md border border-white/20 p-4 rounded-2xl text-center relative z-10 shrink-0">
+          <span className="text-[10px] uppercase font-bold text-blue-200 block">Bài đã hoàn thành</span>
+          <div className="text-2xl font-black text-amber-300">
+            {studentSubmissions.length} <span className="text-xs text-white font-normal">bài thi</span>
           </div>
         </div>
 
-        {/* Tile 2: Highest Score */}
-        <div className="bg-white p-5 rounded-3xl shadow-sm border border-slate-100 flex items-center gap-4">
-          <div className="w-12 h-12 rounded-2xl bg-orange-50 text-[#F37021] flex items-center justify-center font-bold shrink-0">
-            <Award className="w-6 h-6" />
-          </div>
-          <div>
-            <p className="text-2xl font-black text-[#00418C]">
-              {bestScore} <span className="text-xs text-slate-400 font-normal">/ 150</span>
-            </p>
-            <p className="text-xs text-slate-400 font-medium">Điểm cao nhất đạt được</p>
-          </div>
-        </div>
-
-        {/* Tile 3: Admission Target Target */}
-        <div className="bg-gradient-to-br from-[#00418C] to-[#005AB5] p-5 rounded-3xl shadow-sm text-white flex items-center gap-4">
-          <div className="w-12 h-12 rounded-2xl bg-white/20 text-amber-300 flex items-center justify-center font-bold shrink-0">
-            <Target className="w-6 h-6" />
-          </div>
-          <div>
-            <p className="text-base font-extrabold text-white">Chuẩn Đạt: ≥ 90đ</p>
-            <p className="text-xs text-blue-100">Đủ điều kiện xét tuyển FPT</p>
-          </div>
-        </div>
+        <div className="absolute -right-12 -bottom-12 w-48 h-48 bg-white/10 rounded-full blur-2xl pointer-events-none" />
       </div>
 
-      {/* Filter and Search Bar */}
-      <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-4 bg-white p-4 rounded-3xl border border-slate-100 shadow-sm">
-        <div className="flex items-center gap-2 overflow-x-auto pb-1 sm:pb-0">
-          {['ALL', 'Toán học', 'Vật lý', 'Tiếng Anh'].map((sub) => (
-            <button
-              key={sub}
-              onClick={() => setSelectedSubject(sub)}
-              className={`px-4 py-2 rounded-2xl text-xs font-bold transition-all whitespace-nowrap ${
-                selectedSubject === sub
-                  ? 'bg-[#00418C] text-white shadow-xs'
-                  : 'bg-slate-50 text-slate-600 hover:bg-slate-100'
-              }`}
-            >
-              {sub === 'ALL' ? 'Tất Cả Môn' : sub}
-            </button>
-          ))}
-        </div>
-
-        <div className="relative w-full sm:w-72">
+      {/* Search Bar */}
+      <div className="bg-white rounded-3xl p-4 border border-slate-200/80 shadow-xs flex flex-col sm:flex-row items-center justify-between gap-3">
+        <div className="relative flex-1 w-full">
           <Search className="w-4 h-4 absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400" />
           <input
             type="text"
             value={searchTerm}
             onChange={(e) => setSearchTerm(e.target.value)}
-            placeholder="Tìm kiếm đề thi..."
-            className="w-full pl-9 pr-3 py-2 bg-slate-50 border border-slate-200 rounded-2xl text-xs focus:outline-hidden focus:bg-white focus:ring-2 focus:ring-[#00418C]/20"
+            placeholder="Tìm kiếm đề thi Ngữ văn theo tên đề, mã đề, hoặc tên Giáo viên..."
+            className="w-full pl-10 pr-4 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs font-semibold text-slate-800 placeholder:text-slate-400 focus:bg-white focus:border-[#1E3A8A] focus:outline-hidden"
           />
+        </div>
+        <div className="text-xs text-slate-500 font-bold shrink-0">
+          Có <strong className="text-[#1E3A8A]">{filteredExams.length}</strong> đề thi sẵn sàng
         </div>
       </div>
 
-      {/* Exams Grid */}
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-        {filteredExams.map((exam) => {
-          // Check if student has taken this exam
-          const pastAttempt = userSubmissions.find((s) => s.examId === exam.id);
+      {/* Literature Exams Grid */}
+      <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
+        {filteredExams.map(exam => {
+          const submission = studentSubmissions.find(s => s.examId === exam.id);
+          const isPendingEssay = submission?.essayGrading.status === 'PENDING_TEACHER_REVIEW';
 
           return (
             <div
               key={exam.id}
-              className="bg-white rounded-3xl border border-slate-100 hover:border-blue-300 shadow-sm hover:shadow-lg transition-all flex flex-col justify-between overflow-hidden group"
+              className="bg-white rounded-3xl border border-slate-200/80 hover:border-blue-300 shadow-xs hover:shadow-md transition-all p-6 flex flex-col justify-between space-y-4"
             >
-              <div className="p-6 space-y-4">
-                {/* Header Tag */}
-                <div className="flex items-center justify-between">
-                  <span className="text-[11px] font-bold px-2.5 py-1 rounded-xl bg-blue-50 text-[#00418C] border border-blue-100">
-                    {exam.subject}
+              <div className="space-y-3">
+                {/* Header tags */}
+                <div className="flex items-center justify-between gap-2">
+                  <span className="text-[10px] font-mono font-bold bg-[#1E3A8A] text-white px-2.5 py-0.5 rounded-md">
+                    {exam.code}
                   </span>
-                  <span className="text-[11px] font-mono text-slate-400">{exam.code}</span>
+                  <span className="text-[11px] font-bold text-amber-700 bg-amber-50 px-2 py-0.5 rounded-md border border-amber-200">
+                    {exam.readingPassage.genre || 'Ngữ văn'}
+                  </span>
                 </div>
 
                 {/* Title */}
-                <div>
-                  <h3 className="font-extrabold text-base text-slate-900 group-hover:text-[#00418C] transition-colors line-clamp-2">
-                    {exam.title}
-                  </h3>
-                  <p className="text-xs text-slate-500 mt-1.5 line-clamp-2 leading-relaxed">
-                    {exam.description}
-                  </p>
-                </div>
+                <h3 className="font-bold text-base text-slate-900 line-clamp-2 leading-snug">
+                  {exam.title}
+                </h3>
 
-                {/* 21 Question Specs Box */}
-                <div className="p-3.5 bg-slate-50 rounded-2xl border border-slate-100 space-y-1.5">
-                  <div className="flex items-center justify-between text-xs text-slate-700">
-                    <span className="flex items-center gap-1.5 font-medium">
-                      <Clock className="w-3.5 h-3.5 text-[#F37021]" />
-                      Thời gian: <strong>{exam.durationMinutes} phút</strong>
-                    </span>
-                    <span className="flex items-center gap-1.5 font-medium">
-                      <Layers className="w-3.5 h-3.5 text-[#00418C]" />
-                      Quy mô: <strong>21 Câu (150đ)</strong>
-                    </span>
+                {/* Author & Source */}
+                <div className="p-3.5 bg-slate-50 rounded-2xl border border-slate-200/70 space-y-1.5 text-xs">
+                  <div className="text-slate-700 font-medium line-clamp-1">
+                    📖 <strong>Ngữ liệu:</strong> {exam.readingPassage.title} ({exam.readingPassage.author})
                   </div>
-
-                  <div className="flex text-[10px] text-slate-400 gap-2 pt-1 border-t border-slate-200/60 font-semibold">
-                    <span>9 Đ/S</span> • <span>5 Ghép</span> • <span>6 MCQ</span> • <span>1 Luận</span>
+                  <div className="text-slate-500 text-[11px] line-clamp-1">
+                    👨‍🏫 <strong>Giáo viên ra đề:</strong> {exam.createdBy}
                   </div>
                 </div>
 
-                {/* Past score badge if already taken */}
-                {pastAttempt && (
-                  <div className="p-3 bg-emerald-50 border border-emerald-200/80 rounded-2xl flex items-center justify-between">
+                {/* Structure pills */}
+                <div className="flex items-center justify-between text-[11px] text-slate-500 font-semibold px-1">
+                  <span className="flex items-center gap-1">
+                    <Sparkles className="w-3.5 h-3.5 text-[#1E3A8A]" /> 7 câu trắc nghiệm (7đ)
+                  </span>
+                  <span>•</span>
+                  <span className="flex items-center gap-1">
+                    <Feather className="w-3.5 h-3.5 text-[#EA580C]" /> 1 đoạn văn (3đ)
+                  </span>
+                  <span>•</span>
+                  <span className="flex items-center gap-1">
+                    <Clock className="w-3.5 h-3.5 text-slate-400" /> {exam.durationMinutes} phút
+                  </span>
+                </div>
+
+                {/* Previous Submission Status if any */}
+                {submission && (
+                  <div className={`p-3 rounded-2xl text-xs flex items-center justify-between ${
+                    isPendingEssay 
+                      ? 'bg-orange-50 border border-orange-200 text-orange-950' 
+                      : 'bg-emerald-50 border border-emerald-200 text-emerald-950'
+                  }`}>
                     <div>
-                      <span className="text-[10px] uppercase font-bold text-emerald-800 block">
-                        Kết quả gần nhất:
+                      <span className="font-bold block">
+                        {isPendingEssay ? 'Trắc nghiệm: ' + submission.scores.mcqScore.toFixed(1) + '/7.0đ' : 'Điểm tổng: ' + submission.scores.totalScore.toFixed(2) + '/10.0đ'}
                       </span>
-                      <span className="text-xs text-emerald-900 font-extrabold">
-                        {pastAttempt.scores.totalScore} / 150 ({pastAttempt.gradeRank})
+                      <span className="text-[10px] text-slate-500">
+                        {isPendingEssay ? 'Đang chờ Giáo viên chấm đoạn văn' : 'Giáo viên đã gửi nhận xét'}
                       </span>
                     </div>
+
                     <button
-                      onClick={() => onViewResult(pastAttempt)}
-                      className="text-[11px] font-bold text-[#00418C] hover:underline"
+                      onClick={() => onViewResult(submission)}
+                      className="px-3 py-1.5 bg-white rounded-xl font-bold text-[11px] shadow-2xs hover:bg-slate-50 text-slate-800 border border-slate-200 cursor-pointer flex items-center gap-1"
                     >
-                      Xem lại bài
+                      <Eye className="w-3.5 h-3.5 text-[#1E3A8A]" />
+                      <span>Xem Kết Quả</span>
                     </button>
                   </div>
                 )}
               </div>
 
-              {/* Card Footer Button */}
-              <div className="p-4 bg-slate-50/70 border-t border-slate-100 flex items-center justify-between">
-                <span className="text-[11px] text-slate-400 font-medium flex items-center gap-1">
-                  <Lock className="w-3 h-3 text-slate-400" />
-                  Mật khẩu 1 lần
-                </span>
+              {/* Action Button */}
+              <div className="pt-3 border-t border-slate-100 flex items-center justify-between gap-3">
+                <div className="flex items-center gap-1.5 text-[11px] text-amber-700 font-semibold">
+                  <Lock className="w-3.5 h-3.5" />
+                  <span>Yêu cầu mật khẩu GV cấp</span>
+                </div>
 
                 <button
-                  onClick={() => handleRequestStartExam(exam)}
-                  className="px-5 py-2.5 rounded-2xl bg-[#00418C] hover:bg-[#003370] text-white font-extrabold text-xs shadow-md transition-all flex items-center gap-2 group-hover:bg-[#F37021] active:scale-95 cursor-pointer"
+                  onClick={() => handleStartExamClick(exam)}
+                  className="px-5 py-2.5 bg-[#EA580C] hover:bg-[#C2410C] text-white rounded-2xl font-black text-xs shadow-md transition-all flex items-center gap-1.5 cursor-pointer hover:scale-[1.02] active:scale-95"
                 >
-                  <Play className="w-3.5 h-3.5 fill-white" />
-                  {pastAttempt ? 'Làm Lại Đề' : 'Vào Thi Ngay'}
+                  <KeyRound className="w-4 h-4" />
+                  <span>{submission ? 'Làm Lại Đề Này' : 'Nhập Mật Khẩu & Vào Thi'}</span>
+                  <ArrowRight className="w-3.5 h-3.5" />
                 </button>
               </div>
             </div>
@@ -248,16 +205,15 @@ export const StudentExamCatalog: React.FC<StudentExamCatalogProps> = ({
         })}
       </div>
 
-      {/* Passcode Verification Modal */}
-      {promptingPasscodeExam && (
+      {/* Passcode Modal */}
+      {selectedExamForPasscode && (
         <StudentPasscodePromptModal
-          exam={promptingPasscodeExam}
-          currentUser={currentUser}
-          onClose={() => setPromptingPasscodeExam(null)}
-          onSuccess={handlePasscodeSuccess}
+          exam={selectedExamForPasscode}
+          isOpen={true}
+          onClose={() => setSelectedExamForPasscode(null)}
+          onSubmitPasscode={handleVerifyPasscode}
         />
       )}
     </div>
   );
 };
-

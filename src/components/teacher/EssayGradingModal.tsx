@@ -1,275 +1,275 @@
 import React, { useState } from 'react';
 import { 
   X, 
-  CheckCircle, 
+  Check, 
+  Sparkles, 
   Award, 
-  UserCheck, 
+  MessageSquare, 
   FileText, 
+  BookOpen, 
+  User, 
   Sliders, 
-  Save, 
-  Clock, 
-  HelpCircle,
-  MessageSquare
+  CheckCircle2, 
+  AlertCircle,
+  Feather
 } from 'lucide-react';
 import { ExamSubmission, Exam } from '../../types/vsat';
 
 interface EssayGradingModalProps {
-  submission: ExamSubmission;
-  exam: Exam | undefined;
+  submission: ExamSubmission | null;
+  exam: Exam | null;
+  isOpen: boolean;
   onClose: () => void;
-  onSaveGrading: (updatedSubmission: ExamSubmission) => void;
+  onSaveGrading: (submissionId: string, essayScore: number, teacherFeedback: string, criteriaScores: Record<string, number>) => void;
+  currentTeacherName: string;
 }
 
 export const EssayGradingModal: React.FC<EssayGradingModalProps> = ({
   submission,
   exam,
+  isOpen,
   onClose,
   onSaveGrading,
+  currentTeacherName,
 }) => {
-  // Rubric scores (Total 30 points)
-  // 1. Task Achievement / Luận điểm đúng trọng tâm: 8 pts
-  // 2. Coherence & Cohesion / Mạch lạc, logic: 8 pts
-  // 3. Lexical Resource / Từ vựng, thuật ngữ: 7 pts
-  // 4. Grammatical Accuracy / Ngữ pháp & Văn phong: 7 pts
-  const [taskScore, setTaskScore] = useState<number>(7);
-  const [coherenceScore, setCoherenceScore] = useState<number>(7);
-  const [lexicalScore, setLexicalScore] = useState<number>(6);
-  const [grammarScore, setGrammarScore] = useState<number>(6);
-  const [teacherComment, setTeacherComment] = useState<string>(
-    submission.teacherFeedback || 'Bài làm tốt, cấu trúc rõ ràng, lập luận chặt chẽ.'
+  if (!isOpen || !submission || !exam) return null;
+
+  const rubric = exam.essayPrompt.rubric || [
+    { id: 'crit_1', criteriaName: 'Cấu trúc đoạn văn 200 chữ', maxScore: 0.5, description: 'Đủ mở, thân, kết' },
+    { id: 'crit_2', criteriaName: 'Xác định đúng vấn đề', maxScore: 0.5, description: 'Đúng trọng tâm' },
+    { id: 'crit_3', criteriaName: 'Triển khai luận điểm & Dẫn chứng', maxScore: 1.25, description: 'Lí lẽ sâu sắc' },
+    { id: 'crit_4', criteriaName: 'Chính tả, ngữ pháp & Sáng tạo', maxScore: 0.75, description: 'Hành văn chuẩn xác' }
+  ];
+
+  // Initialize state with existing or recommended scores
+  const [criteriaScores, setCriteriaScores] = useState<Record<string, number>>(() => {
+    if (submission.essayGrading.criteriaScores) {
+      return submission.essayGrading.criteriaScores;
+    }
+    // Default initial scores
+    const initial: Record<string, number> = {};
+    rubric.forEach(r => {
+      initial[r.id] = r.maxScore;
+    });
+    return initial;
+  });
+
+  const [feedbackText, setFeedbackText] = useState<string>(
+    submission.essayGrading.teacherFeedback ||
+    'Đoạn văn của em diễn đạt trôi chảy, lập luận có chiều sâu và xác định đúng trọng tâm vấn đề nghị luận. Dẫn chứng phong phú, có liên hệ thực tế bản thân tốt. Cần phát huy hơn nữa ở các bài sau!'
   );
 
-  const totalEssayScore = taskScore + coherenceScore + lexicalScore + grammarScore;
+  const [quickRemark, setQuickRemark] = useState<string>('');
 
-  // Student answer text
-  const essayAnswer = submission.answers.part4?.e_q21_essay || Object.values(submission.answers.part4 || {}).join('\n\n') || '(Chưa có nội dung bài luận)';
-  const wordCount = essayAnswer.split(/\s+/).filter(Boolean).length;
+  const currentEssayTotal: number = (Object.values(criteriaScores) as number[]).reduce(
+    (sum: number, val: number) => sum + (Number(val) || 0),
+    0
+  );
+  const calculatedTotalScore: number = Number((submission.scores.mcqScore + currentEssayTotal).toFixed(2));
+
+  const handleScoreChange = (critId: string, val: number, max: number) => {
+    const clamped = Math.max(0, Math.min(max, val));
+    setCriteriaScores(prev => ({ ...prev, [critId]: clamped }));
+  };
+
+  const handleAddQuickRemark = (text: string) => {
+    setFeedbackText(prev => prev ? `${prev} ${text}` : text);
+  };
 
   const handleSave = () => {
-    const updatedScores = {
-      ...submission.scores,
-      part4Score: totalEssayScore,
-      totalScore: submission.scores.part1Score + submission.scores.part2Score + submission.scores.part3Score + totalEssayScore,
-    };
-    updatedScores.percentage = Math.round((updatedScores.totalScore / 150) * 100 * 10) / 10;
-
-    let gradeRank = 'Trung bình';
-    if (updatedScores.totalScore >= 135) gradeRank = 'Xuất sắc';
-    else if (updatedScores.totalScore >= 120) gradeRank = 'Giỏi';
-    else if (updatedScores.totalScore >= 90) gradeRank = 'Khá';
-    else if (updatedScores.totalScore >= 75) gradeRank = 'Trung bình';
-    else gradeRank = 'Chưa đạt';
-
-    const updatedSub: ExamSubmission = {
-      ...submission,
-      status: 'GRADED',
-      scores: updatedScores,
-      teacherFeedback: teacherComment,
-      essayManualScores: {
-        e_q21_essay: {
-          score: totalEssayScore,
-          comment: teacherComment,
-        },
-      },
-      gradeRank,
-    };
-
-    onSaveGrading(updatedSub);
+    onSaveGrading(submission.id, Number(currentEssayTotal.toFixed(2)), feedbackText.trim(), criteriaScores);
     onClose();
   };
 
   return (
-    <div className="fixed inset-0 z-50 bg-slate-900/70 backdrop-blur-xs flex items-center justify-center p-3 sm:p-6 overflow-y-auto animate-in fade-in duration-200">
-      <div className="bg-white rounded-3xl shadow-2xl border border-slate-200 w-full max-w-4xl max-h-[92vh] flex flex-col overflow-hidden">
+    <div className="fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4 sm:p-6 overflow-y-auto animate-in fade-in">
+      <div className="bg-white rounded-3xl max-w-5xl w-full border border-slate-200 shadow-2xl overflow-hidden flex flex-col max-h-[92vh]">
         {/* Header */}
-        <div className="px-6 py-4 border-b border-slate-200 bg-slate-50 flex items-center justify-between">
+        <div className="p-5 sm:p-6 bg-gradient-to-r from-[#1E3A8A] via-[#1D4ED8] to-[#EA580C] text-white flex items-center justify-between">
           <div className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-xl bg-purple-100 text-purple-700 flex items-center justify-center font-bold">
-              <Award className="w-5 h-5" />
+            <div className="w-10 h-10 rounded-2xl bg-white/20 backdrop-blur-md flex items-center justify-center">
+              <Feather className="w-5 h-5 text-amber-300" />
             </div>
             <div>
               <div className="flex items-center gap-2">
-                <h2 className="text-base font-extrabold text-slate-900">
-                  Chấm Bài Luận / Phần IV (V-SAT Rubric)
+                <h2 className="text-lg font-black tracking-tight text-white">
+                  Chấm Bài Viết Đoạn Văn Ngữ Văn
                 </h2>
-                <span className="text-[10px] font-bold px-2 py-0.5 rounded-md bg-purple-100 text-purple-700">
-                  Tối đa 30 Điểm
+                <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-white/20 text-amber-300">
+                  {submission.studentName} ({submission.studentCode})
                 </span>
               </div>
-              <p className="text-xs text-slate-500 font-medium">
-                Thí sinh: <span className="font-bold text-slate-800">{submission.studentName}</span> ({submission.studentCode}) • {submission.examTitle}
+              <p className="text-xs text-blue-100 line-clamp-1">
+                {exam.title} • {submission.className}
               </p>
             </div>
           </div>
 
           <button
             onClick={onClose}
-            className="p-1.5 rounded-xl hover:bg-slate-200 text-slate-400 hover:text-slate-700 transition-colors"
+            className="p-2 rounded-xl bg-white/10 hover:bg-white/20 text-white transition-colors cursor-pointer"
           >
             <X className="w-5 h-5" />
           </button>
         </div>
 
-        {/* Content Body */}
-        <div className="flex-1 overflow-y-auto p-6 grid grid-cols-1 lg:grid-cols-2 gap-6 bg-slate-50/40">
-          {/* Left: Student Submission Text */}
-          <div className="space-y-4">
-            <div className="bg-white p-5 rounded-2xl border border-slate-200 shadow-xs space-y-3">
-              <div className="flex items-center justify-between border-b border-slate-100 pb-2">
-                <span className="text-xs font-bold text-slate-700 flex items-center gap-1.5">
-                  <FileText className="w-4 h-4 text-purple-600" />
-                  Nội dung Bài làm Thí sinh
+        {/* Content Layout: 2 Columns */}
+        <div className="p-6 overflow-y-auto flex-1 grid grid-cols-1 lg:grid-cols-12 gap-6">
+          {/* Left Column: Student Essay & Passage Reference */}
+          <div className="lg:col-span-7 space-y-4">
+            {/* Essay Prompt Card */}
+            <div className="p-3.5 bg-orange-50/80 border border-orange-200 rounded-2xl space-y-1">
+              <span className="text-[10px] font-black uppercase text-orange-950 tracking-wider">
+                Yêu cầu đề bài đoạn văn (3.0 Điểm):
+              </span>
+              <p className="text-xs font-bold text-orange-900 leading-relaxed">
+                {exam.essayPrompt.prompt}
+              </p>
+            </div>
+
+            {/* Student's Actual Submitted Paragraph */}
+            <div className="p-4 bg-slate-50 border border-slate-200 rounded-2xl space-y-2">
+              <div className="flex items-center justify-between">
+                <span className="text-xs font-black uppercase text-slate-800 flex items-center gap-1.5">
+                  <FileText className="w-4 h-4 text-[#1E3A8A]" /> Bài làm của thí sinh:
                 </span>
-                <span className="text-[11px] font-mono text-slate-500 bg-slate-100 px-2 py-0.5 rounded-md">
-                  {wordCount} từ
+                <span className="text-xs font-mono font-bold text-[#1E3A8A] bg-blue-100/60 px-2 py-0.5 rounded-md">
+                  {submission.answers.wordCount || submission.answers.essayText.trim().split(/\s+/).filter(Boolean).length} từ
                 </span>
               </div>
 
-              <div className="text-xs text-slate-800 leading-relaxed font-serif whitespace-pre-wrap max-h-96 overflow-y-auto p-3 bg-slate-50 rounded-xl border border-slate-100">
-                {essayAnswer}
+              <div className="p-4 bg-white rounded-xl border border-slate-200 text-xs font-serif leading-relaxed text-slate-800 whitespace-pre-line max-h-72 overflow-y-auto">
+                {submission.answers.essayText || (
+                  <span className="text-slate-400 italic">Thí sinh không nhập nội dung bài viết đoạn văn.</span>
+                )}
               </div>
             </div>
 
-            {/* Other parts score summary */}
-            <div className="bg-white p-4 rounded-2xl border border-slate-200 space-y-2 text-xs">
-              <span className="font-bold text-slate-700 block">Điểm các phần đã tự động chấm:</span>
-              <div className="grid grid-cols-3 gap-2">
-                <div className="bg-blue-50 p-2 rounded-lg text-center">
-                  <span className="text-[10px] text-slate-500 block">Phần I (T/F)</span>
-                  <span className="font-bold text-[#004b91]">{submission.scores.part1Score} / 54</span>
-                </div>
-                <div className="bg-orange-50 p-2 rounded-lg text-center">
-                  <span className="text-[10px] text-slate-500 block">Phần II (Ghép)</span>
-                  <span className="font-bold text-[#f27123]">{submission.scores.part2Score} / 30</span>
-                </div>
-                <div className="bg-emerald-50 p-2 rounded-lg text-center">
-                  <span className="text-[10px] text-slate-500 block">Phần III (MCQ)</span>
-                  <span className="font-bold text-[#00a04b]">{submission.scores.part3Score} / 36</span>
-                </div>
+            {/* Reading Context Passage Accordion / Snippet */}
+            <details className="p-3.5 bg-blue-50/50 border border-blue-200 rounded-2xl text-xs space-y-2 group">
+              <summary className="font-bold text-[#1E3A8A] cursor-pointer flex items-center justify-between select-none">
+                <span>📖 Xem lại Ngữ liệu Đọc hiểu ({exam.readingPassage.title})</span>
+                <span className="text-[10px] text-blue-600 font-normal">Nhấn để mở / đóng</span>
+              </summary>
+              <div className="pt-2 text-[11px] font-serif text-slate-700 whitespace-pre-line leading-relaxed border-t border-blue-200/60">
+                {exam.readingPassage.content}
               </div>
-            </div>
+            </details>
           </div>
 
-          {/* Right: Rubric Sliders & Grading Form */}
-          <div className="space-y-4">
-            <div className="bg-white p-5 rounded-2xl border border-slate-200 shadow-xs space-y-4">
-              <div className="flex items-center justify-between border-b border-slate-100 pb-2">
-                <span className="text-xs font-bold text-slate-800 flex items-center gap-1.5">
-                  <Sliders className="w-4 h-4 text-[#f27123]" />
-                  Barem Đánh Giá Chuẩn V-SAT (Rubric)
-                </span>
-                <div className="text-right">
-                  <span className="text-sm font-extrabold text-purple-700">{totalEssayScore}</span>
-                  <span className="text-xs text-slate-400 font-bold"> / 30 điểm</span>
+          {/* Right Column: Rubric Grading & Teacher Feedback */}
+          <div className="lg:col-span-5 space-y-4">
+            {/* Live Score Counter Card */}
+            <div className="p-4 bg-gradient-to-r from-blue-50 to-orange-50 border border-blue-200 rounded-2xl flex items-center justify-between">
+              <div>
+                <span className="text-[10px] font-black uppercase text-slate-500">Điểm phần Đoạn văn:</span>
+                <div className="text-2xl font-black text-[#EA580C]">
+                  {currentEssayTotal.toFixed(2)} <span className="text-xs text-slate-400">/ 3.0đ</span>
                 </div>
               </div>
-
-              {/* Criterion 1: Task achievement */}
-              <div className="space-y-1.5">
-                <div className="flex justify-between text-xs">
-                  <span className="font-bold text-slate-700">1. Đáp ứng yêu cầu & Luận điểm</span>
-                  <span className="font-mono font-bold text-purple-700">{taskScore} / 8đ</span>
+              <div className="text-right">
+                <span className="text-[10px] font-black uppercase text-slate-500">Tổng điểm bài thi:</span>
+                <div className="text-xl font-black text-[#1E3A8A]">
+                  {calculatedTotalScore.toFixed(2)} <span className="text-xs text-slate-400">/ 10.0đ</span>
                 </div>
-                <input
-                  type="range"
-                  min="0"
-                  max="8"
-                  step="0.5"
-                  value={taskScore}
-                  onChange={(e) => setTaskScore(Number(e.target.value))}
-                  className="w-full accent-purple-600 cursor-pointer"
-                />
               </div>
+            </div>
 
-              {/* Criterion 2: Cohesion */}
-              <div className="space-y-1.5">
-                <div className="flex justify-between text-xs">
-                  <span className="font-bold text-slate-700">2. Tính mạch lạc, liên kết logic</span>
-                  <span className="font-mono font-bold text-purple-700">{coherenceScore} / 8đ</span>
-                </div>
-                <input
-                  type="range"
-                  min="0"
-                  max="8"
-                  step="0.5"
-                  value={coherenceScore}
-                  onChange={(e) => setCoherenceScore(Number(e.target.value))}
-                  className="w-full accent-purple-600 cursor-pointer"
-                />
+            {/* Rubric Criteria Sliders / Inputs */}
+            <div className="space-y-2.5">
+              <span className="text-xs font-black uppercase text-slate-700 block">
+                Biểu điểm Rubric chấm đoạn văn:
+              </span>
+
+              <div className="space-y-2 max-h-56 overflow-y-auto pr-1">
+                {rubric.map((crit, idx) => {
+                  const score = criteriaScores[crit.id] ?? crit.maxScore;
+                  return (
+                    <div key={crit.id} className="p-3 bg-slate-50 border border-slate-200 rounded-xl space-y-1.5">
+                      <div className="flex items-center justify-between text-xs font-bold text-slate-800">
+                        <span>{idx + 1}. {crit.criteriaName}</span>
+                        <div className="flex items-center gap-1">
+                          <input
+                            type="number"
+                            step="0.25"
+                            min="0"
+                            max={crit.maxScore}
+                            value={score}
+                            onChange={(e) => handleScoreChange(crit.id, parseFloat(e.target.value) || 0, crit.maxScore)}
+                            className="w-14 p-1 bg-white border border-slate-300 rounded-md text-xs font-bold text-center text-[#1E3A8A] focus:outline-hidden"
+                          />
+                          <span className="text-[10px] text-slate-400">/{crit.maxScore}đ</span>
+                        </div>
+                      </div>
+                      <p className="text-[10px] text-slate-500 leading-tight">{crit.description}</p>
+                    </div>
+                  );
+                })}
               </div>
+            </div>
 
-              {/* Criterion 3: Lexical resource */}
-              <div className="space-y-1.5">
-                <div className="flex justify-between text-xs">
-                  <span className="font-bold text-slate-700">3. Vốn từ vựng & Thuật ngữ học thuật</span>
-                  <span className="font-mono font-bold text-purple-700">{lexicalScore} / 7đ</span>
-                </div>
-                <input
-                  type="range"
-                  min="0"
-                  max="7"
-                  step="0.5"
-                  value={lexicalScore}
-                  onChange={(e) => setLexicalScore(Number(e.target.value))}
-                  className="w-full accent-purple-600 cursor-pointer"
-                />
-              </div>
+            {/* Teacher Feedback & Remarks Text Area */}
+            <div className="space-y-2">
+              <label className="block text-xs font-black uppercase text-slate-700 flex items-center gap-1.5">
+                <MessageSquare className="w-3.5 h-3.5 text-[#1E3A8A]" /> Lời nhận xét & phản hồi của Giáo viên:
+              </label>
+              
+              <textarea
+                rows={3}
+                required
+                value={feedbackText}
+                onChange={(e) => setFeedbackText(e.target.value)}
+                placeholder="Nhập lời nhận xét chi tiết, khen ngợi ưu điểm và chỉ ra điểm cần khắc phục cho học sinh..."
+                className="w-full p-3 bg-slate-50 border border-slate-200 rounded-xl text-xs font-semibold text-slate-800 focus:bg-white focus:border-[#1E3A8A] focus:outline-hidden"
+              />
 
-              {/* Criterion 4: Grammar */}
-              <div className="space-y-1.5">
-                <div className="flex justify-between text-xs">
-                  <span className="font-bold text-slate-700">4. Độ chính xác ngữ pháp & Cấu trúc câu</span>
-                  <span className="font-mono font-bold text-purple-700">{grammarScore} / 7đ</span>
-                </div>
-                <input
-                  type="range"
-                  min="0"
-                  max="7"
-                  step="0.5"
-                  value={grammarScore}
-                  onChange={(e) => setGrammarScore(Number(e.target.value))}
-                  className="w-full accent-purple-600 cursor-pointer"
-                />
-              </div>
-
-              {/* Teacher Feedback Note */}
-              <div className="pt-2">
-                <label className="text-xs font-bold text-slate-700 block mb-1 flex items-center gap-1">
-                  <MessageSquare className="w-3.5 h-3.5 text-[#004b91]" />
-                  Nhận xét & Góp ý của Giảng viên:
-                </label>
-                <textarea
-                  value={teacherComment}
-                  onChange={(e) => setTeacherComment(e.target.value)}
-                  rows={3}
-                  className="w-full text-xs p-2.5 bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:outline-hidden"
-                  placeholder="Ghi chú chi tiết cho học sinh..."
-                />
+              {/* Quick comments chips */}
+              <div className="flex items-center gap-1.5 flex-wrap text-[10px]">
+                <span className="text-slate-400 font-bold">Chèn nhanh:</span>
+                <button
+                  type="button"
+                  onClick={() => handleAddQuickRemark('Hành văn mạch lạc, cảm xúc tốt.')}
+                  className="px-2 py-0.5 bg-slate-100 hover:bg-blue-100 text-slate-700 rounded-md cursor-pointer"
+                >
+                  + Hành văn mạch lạc
+                </button>
+                <button
+                  type="button"
+                  onClick={() => handleAddQuickRemark('Dẫn chứng phong phú, có chiều sâu.')}
+                  className="px-2 py-0.5 bg-slate-100 hover:bg-blue-100 text-slate-700 rounded-md cursor-pointer"
+                >
+                  + Dẫn chứng hay
+                </button>
+                <button
+                  type="button"
+                  onClick={() => handleAddQuickRemark('Cần chú ý dung lượng 200 chữ.')}
+                  className="px-2 py-0.5 bg-slate-100 hover:bg-orange-100 text-slate-700 rounded-md cursor-pointer"
+                >
+                  + Lưu ý dung lượng
+                </button>
               </div>
             </div>
           </div>
         </div>
 
-        {/* Footer */}
-        <div className="px-6 py-4 bg-slate-50 border-t border-slate-200 flex items-center justify-between">
-          <div className="text-xs">
-            Tổng điểm bài thi sau khi chấm: <strong className="text-base text-[#004b91]">{submission.scores.part1Score + submission.scores.part2Score + submission.scores.part3Score + totalEssayScore} / 150</strong>
-          </div>
-          <div className="flex items-center gap-3">
-            <button
-              onClick={onClose}
-              className="px-4 py-2 rounded-xl bg-slate-200 hover:bg-slate-300 text-slate-700 font-bold text-xs transition-colors"
-            >
-              Đóng
-            </button>
-            <button
-              onClick={handleSave}
-              className="px-5 py-2 rounded-xl bg-gradient-to-r from-[#004b91] to-[#f27123] hover:opacity-95 text-white font-bold text-xs shadow-md transition-all flex items-center gap-1.5"
-            >
-              <Save className="w-4 h-4" />
-              Lưu Điểm & Hoàn Tất Chấm Thi
-            </button>
-          </div>
+        {/* Footer Actions */}
+        <div className="p-4 bg-slate-50 border-t border-slate-200 flex items-center justify-between">
+          <button
+            type="button"
+            onClick={onClose}
+            className="px-4 py-2 bg-slate-200 hover:bg-slate-300 text-slate-700 rounded-xl text-xs font-bold transition-colors cursor-pointer"
+          >
+            Đóng
+          </button>
+
+          <button
+            type="button"
+            onClick={handleSave}
+            className="px-6 py-2.5 bg-[#1E3A8A] hover:bg-[#1E40AF] text-white rounded-xl text-xs font-black shadow-md transition-all flex items-center gap-2 cursor-pointer hover:scale-[1.02] active:scale-95"
+          >
+            <CheckCircle2 className="w-4 h-4 text-emerald-300" />
+            <span>Lưu & Công Bố Điểm Đoạn Văn ({currentEssayTotal.toFixed(2)}/3.0đ)</span>
+          </button>
         </div>
       </div>
     </div>

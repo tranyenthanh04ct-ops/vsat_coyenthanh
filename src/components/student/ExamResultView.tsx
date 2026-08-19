@@ -1,350 +1,376 @@
 import React, { useState } from 'react';
 import { 
-  Award, 
   CheckCircle2, 
   XCircle, 
-  Clock, 
-  ArrowLeft, 
-  RotateCcw, 
-  HelpCircle, 
+  Award, 
+  BookOpen, 
   Sparkles, 
-  Layers, 
+  ArrowLeft, 
+  Feather, 
   FileText, 
-  Printer, 
-  ChevronRight,
-  TrendingUp
+  MessageSquare, 
+  Clock, 
+  Lightbulb, 
+  AlertCircle,
+  Share2,
+  Check
 } from 'lucide-react';
-import { ExamSubmission, Exam, TrueFalseQuestion, MatchingQuestion, GroupedMcqQuestion, ShortOrEssayQuestion } from '../../types/vsat';
+import { ExamSubmission, Exam } from '../../types/vsat';
 
 interface ExamResultViewProps {
   submission: ExamSubmission;
   exam: Exam;
-  onRetakeExam: () => void;
   onBackToCatalog: () => void;
 }
 
 export const ExamResultView: React.FC<ExamResultViewProps> = ({
   submission,
   exam,
-  onRetakeExam,
   onBackToCatalog,
 }) => {
-  const [filterMode, setFilterMode] = useState<'ALL' | 'CORRECT' | 'INCORRECT'>('ALL');
+  const [activeTab, setActiveTab] = useState<'mcq_review' | 'essay_review' | 'passage'>('mcq_review');
+  const [isCopied, setIsCopied] = useState<boolean>(false);
 
-  const formatDuration = (seconds: number) => {
-    const mins = Math.floor(seconds / 60);
-    const secs = seconds % 60;
-    return `${mins} phút ${secs < 10 ? '0' : ''}${secs} giây`;
+  const isPendingEssay = submission.essayGrading.status === 'PENDING_TEACHER_REVIEW';
+  const totalMcq = exam.questions.length;
+  const correctMcq = submission.scores.correctMcqCount;
+  const mcqScore = submission.scores.mcqScore;
+  const essayScore = submission.scores.essayScore;
+  const totalScore = submission.scores.totalScore;
+
+  const handleShareResult = () => {
+    const text = `Kết quả thi môn Ngữ văn (${exam.title}): Trắc nghiệm: ${mcqScore.toFixed(1)}/7.0đ.`;
+    navigator.clipboard.writeText(text);
+    setIsCopied(true);
+    setTimeout(() => setIsCopied(false), 2000);
   };
 
-  const isPassed = submission.scores.totalScore >= 90;
-
   return (
-    <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-8 animate-in fade-in duration-300">
-      {/* Top Banner / Summary Card */}
-      <div className="relative overflow-hidden rounded-3xl bg-gradient-to-br from-[#004b91] via-[#0f52ba] to-[#f27123] p-8 sm:p-10 text-white shadow-xl">
-        <div className="relative z-10 flex flex-col md:flex-row items-center justify-between gap-6 text-center md:text-left">
-          <div className="space-y-2">
-            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/20 backdrop-blur-md text-xs font-bold uppercase tracking-wider">
-              <Sparkles className="w-3.5 h-3.5 text-amber-300" /> Kết Quả Đánh Giá Năng Lực V-SAT FPT
+    <div className="space-y-6 max-w-5xl mx-auto">
+      {/* Top Navigation Bar */}
+      <div className="flex items-center justify-between">
+        <button
+          onClick={onBackToCatalog}
+          className="px-4 py-2 bg-white hover:bg-slate-50 border border-slate-200 rounded-2xl text-xs font-bold text-slate-700 shadow-2xs transition-all flex items-center gap-2 cursor-pointer hover:scale-[1.02] active:scale-95"
+        >
+          <ArrowLeft className="w-4 h-4 text-[#1E3A8A]" />
+          <span>Về Danh Sách Đề Thi</span>
+        </button>
+
+        <button
+          onClick={handleShareResult}
+          className="px-4 py-2 bg-blue-50 hover:bg-blue-100 border border-blue-200 rounded-2xl text-xs font-bold text-[#1E3A8A] transition-all flex items-center gap-1.5 cursor-pointer"
+        >
+          {isCopied ? <Check className="w-4 h-4 text-emerald-600" /> : <Share2 className="w-4 h-4" />}
+          <span>{isCopied ? 'Đã sao chép!' : 'Chia sẻ kết quả'}</span>
+        </button>
+      </div>
+
+      {/* Main Score & Status Showcase Card */}
+      <div className="bg-gradient-to-r from-[#1E3A8A] via-[#1D4ED8] to-[#EA580C] rounded-3xl p-6 sm:p-8 text-white shadow-xl flex flex-col md:flex-row items-start md:items-center justify-between gap-6 relative overflow-hidden">
+        <div className="space-y-2 max-w-2xl relative z-10">
+          <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/20 backdrop-blur-md text-xs font-bold text-amber-300">
+            <Award className="w-3.5 h-3.5" /> Kết Quả Khảo Sát Môn Ngữ Văn
+          </div>
+          <h1 className="text-xl sm:text-2xl font-black tracking-tight text-white line-clamp-1">
+            {exam.title}
+          </h1>
+          <p className="text-xs text-blue-100 flex items-center gap-3 flex-wrap">
+            <span>Thí sinh: <strong>{submission.studentName}</strong> ({submission.studentCode})</span>
+            <span>• Lớp: {submission.className}</span>
+            <span>• Nộp lúc: {submission.submittedAt}</span>
+          </p>
+        </div>
+
+        {/* Score Display Card */}
+        <div className="bg-white/10 backdrop-blur-md border border-white/20 p-5 rounded-3xl text-center relative z-10 shrink-0 w-full md:w-auto min-w-[220px]">
+          {isPendingEssay ? (
+            <div className="space-y-1">
+              <span className="text-[10px] uppercase font-bold text-blue-200 tracking-wider">
+                Điểm Trắc Nghiệm (Biết Ngay)
+              </span>
+              <div className="text-3xl sm:text-4xl font-black text-amber-300">
+                {mcqScore.toFixed(1)} <span className="text-sm font-normal text-white">/ 7.0đ</span>
+              </div>
+              <span className="text-[11px] font-semibold text-emerald-300 block">
+                Đúng {correctMcq}/{totalMcq} câu Đọc hiểu
+              </span>
             </div>
-            <h1 className="text-2xl sm:text-3xl font-black">{submission.examTitle}</h1>
-            <p className="text-blue-100 text-xs sm:text-sm">
-              Thí sinh: <strong className="text-white">{submission.studentName}</strong> ({submission.studentCode}) • Ngày thi: {submission.submittedAt}
+          ) : (
+            <div className="space-y-1">
+              <span className="text-[10px] uppercase font-bold text-amber-300 tracking-wider">
+                Tổng Điểm Toàn Bài Thi
+              </span>
+              <div className="text-3xl sm:text-4xl font-black text-white">
+                {totalScore.toFixed(2)} <span className="text-sm font-normal text-blue-200">/ 10.0đ</span>
+              </div>
+              <span className="text-[11px] text-emerald-300 font-semibold block">
+                Trắc nghiệm: {mcqScore.toFixed(1)}đ • Đoạn văn: {essayScore.toFixed(2)}đ
+              </span>
+            </div>
+          )}
+        </div>
+
+        <div className="absolute -right-12 -bottom-12 w-48 h-48 bg-white/10 rounded-full blur-2xl pointer-events-none" />
+      </div>
+
+      {/* Essay Status Notice Banner */}
+      {isPendingEssay ? (
+        <div className="p-4 bg-orange-50 border border-orange-200 rounded-3xl flex items-start sm:items-center gap-3">
+          <div className="w-10 h-10 rounded-2xl bg-[#EA580C] text-white flex items-center justify-center shrink-0 shadow-sm">
+            <Feather className="w-5 h-5" />
+          </div>
+          <div className="space-y-0.5">
+            <strong className="text-xs font-black text-orange-950 block">
+              Phần Viết Đoạn Văn (3.0 Điểm): Đang Chờ Giáo Viên Chấm & Gửi Phản Hồi
+            </strong>
+            <p className="text-[11px] text-orange-800 leading-relaxed">
+              Bạn đã hoàn thành bài viết đoạn văn ({submission.answers.wordCount || 0} từ). Giáo viên ({exam.createdBy}) sẽ trực tiếp chấm điểm theo Rubric 4 tiêu chí và gửi phản hồi chi tiết về bài làm của bạn sau.
             </p>
           </div>
-
-          {/* Big Score Box */}
-          <div className="bg-white/10 backdrop-blur-md p-6 rounded-3xl border border-white/20 flex flex-col items-center justify-center min-w-[200px] shadow-lg">
-            <span className="text-xs uppercase font-bold text-blue-200 tracking-wider">Tổng Điểm V-SAT</span>
-            <div className="text-4xl sm:text-5xl font-black text-amber-300 tracking-tight my-1">
-              {submission.scores.totalScore}
-            </div>
-            <span className="text-xs text-blue-100 font-bold">/ 150 Điểm</span>
-            <div className="mt-3 inline-block px-3 py-1 rounded-full bg-white text-[#004b91] font-extrabold text-xs shadow-xs">
-              Xếp loại: {submission.gradeRank}
-            </div>
-          </div>
         </div>
-        <div className="absolute right-0 bottom-0 translate-x-12 translate-y-12 w-64 h-64 bg-white/10 rounded-full blur-3xl pointer-events-none" />
-      </div>
-
-      {/* 4 Part Scores Grid */}
-      <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
-        {/* Part 1 */}
-        <div className="bg-white p-5 rounded-2xl border border-slate-200 shadow-xs space-y-1">
-          <div className="flex items-center justify-between text-xs font-bold text-slate-500">
-            <span>Phần I (Đúng/Sai)</span>
-            <span className="w-2 h-2 rounded-full bg-[#004b91]" />
+      ) : (
+        <div className="p-5 bg-emerald-50 border border-emerald-200 rounded-3xl space-y-3">
+          <div className="flex items-center gap-2 text-emerald-950 font-black text-xs uppercase">
+            <CheckCircle2 className="w-4 h-4 text-emerald-600" />
+            <span>Lời Nhận Xét & Phản Hồi Từ Giáo Viên ({exam.createdBy}):</span>
           </div>
-          <div className="text-2xl font-black text-[#004b91]">
-            {submission.scores.part1Score}{' '}
-            <span className="text-xs font-semibold text-slate-400">/ 54</span>
+          <div className="p-4 bg-white rounded-2xl border border-emerald-200 text-xs font-serif leading-relaxed text-slate-800 italic">
+            "{submission.essayGrading.teacherFeedback || 'Bài làm đạt yêu cầu, diễn đạt mạch lạc.'}"
           </div>
-          <p className="text-[11px] text-slate-400">9 câu • Barem 1-2-3-6</p>
-        </div>
-
-        {/* Part 2 */}
-        <div className="bg-white p-5 rounded-2xl border border-slate-200 shadow-xs space-y-1">
-          <div className="flex items-center justify-between text-xs font-bold text-slate-500">
-            <span>Phần II (Ghép Hợp)</span>
-            <span className="w-2 h-2 rounded-full bg-[#f27123]" />
-          </div>
-          <div className="text-2xl font-black text-[#f27123]">
-            {submission.scores.part2Score}{' '}
-            <span className="text-xs font-semibold text-slate-400">/ 30</span>
-          </div>
-          <p className="text-[11px] text-slate-400">5 câu • 1.5đ / cặp ghép</p>
-        </div>
-
-        {/* Part 3 */}
-        <div className="bg-white p-5 rounded-2xl border border-slate-200 shadow-xs space-y-1">
-          <div className="flex items-center justify-between text-xs font-bold text-slate-500">
-            <span>Phần III (MCQ Nhóm)</span>
-            <span className="w-2 h-2 rounded-full bg-[#00a04b]" />
-          </div>
-          <div className="text-2xl font-black text-[#00a04b]">
-            {submission.scores.part3Score}{' '}
-            <span className="text-xs font-semibold text-slate-400">/ 36</span>
-          </div>
-          <p className="text-[11px] text-slate-400">6 câu • 6đ / câu</p>
-        </div>
-
-        {/* Part 4 */}
-        <div className="bg-white p-5 rounded-2xl border border-slate-200 shadow-xs space-y-1">
-          <div className="flex items-center justify-between text-xs font-bold text-slate-500">
-            <span>Phần IV (Ngắn/Luận)</span>
-            <span className="w-2 h-2 rounded-full bg-purple-600" />
-          </div>
-          <div className="text-2xl font-black text-purple-700">
-            {submission.scores.part4Score}{' '}
-            <span className="text-xs font-semibold text-slate-400">/ 30</span>
-          </div>
-          <p className="text-[11px] text-slate-400">Câu 21 • 30đ tối đa</p>
-        </div>
-      </div>
-
-      {/* Meta Bar & Actions */}
-      <div className="bg-white p-4 rounded-2xl border border-slate-200 shadow-xs flex flex-col sm:flex-row items-center justify-between gap-4">
-        <div className="flex items-center gap-4 text-xs text-slate-600">
-          <span className="flex items-center gap-1.5 font-medium">
-            <Clock className="w-4 h-4 text-slate-400" />
-            Thời gian làm: <strong>{formatDuration(submission.durationSeconds)}</strong>
-          </span>
-          <span className="flex items-center gap-1.5 font-medium">
-            <Award className="w-4 h-4 text-amber-500" />
-            Chuẩn Đạt V-SAT FPT (≥90đ):{' '}
-            <strong className={isPassed ? 'text-emerald-600' : 'text-red-500'}>
-              {isPassed ? 'ĐẠT CHUẨN' : 'CHƯA ĐẠT'}
-            </strong>
-          </span>
-        </div>
-
-        <div className="flex items-center gap-2 w-full sm:w-auto">
-          <button
-            onClick={onBackToCatalog}
-            className="flex-1 sm:flex-initial px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-xs transition-colors flex items-center justify-center gap-1.5"
-          >
-            <ArrowLeft className="w-3.5 h-3.5" />
-            Ngân Hàng Đề
-          </button>
-          <button
-            onClick={onRetakeExam}
-            className="flex-1 sm:flex-initial px-4 py-2 rounded-xl bg-[#f27123] hover:bg-[#e0590c] text-white font-bold text-xs shadow-xs transition-colors flex items-center justify-center gap-1.5"
-          >
-            <RotateCcw className="w-3.5 h-3.5" />
-            Làm Lại Đề Này
-          </button>
-        </div>
-      </div>
-
-      {/* Teacher Feedback Note if available */}
-      {submission.teacherFeedback && (
-        <div className="bg-amber-50 border border-amber-200 p-5 rounded-2xl space-y-1.5">
-          <span className="text-xs font-bold text-amber-900 flex items-center gap-1.5">
-            👨‍🏫 Nhận xét của Giảng viên khảo thí:
-          </span>
-          <p className="text-xs text-amber-800 leading-relaxed italic">
-            "{submission.teacherFeedback}"
-          </p>
         </div>
       )}
 
-      {/* Detailed Per-Question Solutions */}
-      <div className="bg-white p-6 rounded-3xl border border-slate-200 shadow-xs space-y-6">
-        <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 border-b border-slate-100 pb-4">
-          <div>
-            <h2 className="text-lg font-extrabold text-slate-900 flex items-center gap-2">
-              <FileText className="w-5 h-5 text-[#004b91]" />
-              Chi Tiết Lời Giải & Đáp Án 21 Câu
-            </h2>
-            <p className="text-xs text-slate-500">Đối chiếu bài làm của thí sinh và đáp án chính thức</p>
+      {/* Navigation Tabs */}
+      <div className="flex items-center gap-2 border-b border-slate-200 pb-2">
+        <button
+          type="button"
+          onClick={() => setActiveTab('mcq_review')}
+          className={`px-4 py-2 rounded-2xl text-xs font-black transition-all cursor-pointer flex items-center gap-2 ${
+            activeTab === 'mcq_review'
+              ? 'bg-[#1E3A8A] text-white shadow-xs'
+              : 'bg-white text-slate-600 hover:bg-slate-100 border border-slate-200'
+          }`}
+        >
+          <Sparkles className="w-4 h-4 text-amber-300" />
+          <span>1. Lời Giải & Lý Thuyết Vận Dụng Trắc Nghiệm ({correctMcq}/{totalMcq} Đúng)</span>
+        </button>
+
+        <button
+          type="button"
+          onClick={() => setActiveTab('essay_review')}
+          className={`px-4 py-2 rounded-2xl text-xs font-black transition-all cursor-pointer flex items-center gap-2 ${
+            activeTab === 'essay_review'
+              ? 'bg-[#1E3A8A] text-white shadow-xs'
+              : 'bg-white text-slate-600 hover:bg-slate-100 border border-slate-200'
+          }`}
+        >
+          <Feather className="w-4 h-4 text-[#EA580C]" />
+          <span>2. Bài Làm Đoạn Văn 200 Chữ</span>
+        </button>
+
+        <button
+          type="button"
+          onClick={() => setActiveTab('passage')}
+          className={`px-4 py-2 rounded-2xl text-xs font-black transition-all cursor-pointer flex items-center gap-2 ${
+            activeTab === 'passage'
+              ? 'bg-[#1E3A8A] text-white shadow-xs'
+              : 'bg-white text-slate-600 hover:bg-slate-100 border border-slate-200'
+          }`}
+        >
+          <BookOpen className="w-4 h-4" />
+          <span>3. Toàn Văn Ngữ Liệu Đọc Hiểu</span>
+        </button>
+      </div>
+
+      {/* TAB 1: MCQ Review with Praise, Explanation & Applied Theory */}
+      {activeTab === 'mcq_review' && (
+        <div className="space-y-5">
+          <div className="p-4 bg-blue-50/70 border border-blue-200 rounded-2xl text-xs text-[#1E3A8A] flex items-center gap-2">
+            <Lightbulb className="w-4 h-4 text-amber-500 shrink-0" />
+            <span>
+              <strong>Hướng dẫn ôn tập:</strong> Mỗi câu hỏi đều đính kèm <strong>Lý thuyết vận dụng trọng tâm</strong>. Hãy đọc kĩ các lý thuyết này để củng cố nền tảng kiến thức Ngữ văn!
+            </span>
           </div>
 
-          {/* Filter tabs */}
-          <div className="flex items-center gap-1 p-1 bg-slate-100 rounded-xl text-xs font-bold">
-            <button
-              onClick={() => setFilterMode('ALL')}
-              className={`px-3 py-1 rounded-lg transition-all ${
-                filterMode === 'ALL' ? 'bg-white text-slate-900 shadow-xs' : 'text-slate-600'
-              }`}
-            >
-              Tất cả (21 câu)
-            </button>
-          </div>
-        </div>
+          <div className="space-y-4">
+            {exam.questions.map((q, idx) => {
+              const detail = submission.mcqDetails?.[q.id];
+              const chosen = detail ? detail.chosenOption : submission.answers.mcqAnswers[q.id];
+              const isCorrect = detail ? detail.isCorrect : chosen === q.correctOption;
 
-        {/* 21 Question Solutions */}
-        <div className="space-y-6">
-          {exam.questions.map((q) => {
-            const detail = submission.details?.[q.id];
+              return (
+                <div
+                  key={q.id}
+                  className={`p-6 rounded-3xl border transition-all space-y-4 bg-white ${
+                    isCorrect ? 'border-emerald-200 shadow-2xs' : 'border-rose-200 shadow-2xs'
+                  }`}
+                >
+                  {/* Question Header */}
+                  <div className="flex items-start justify-between gap-3">
+                    <div className="flex items-start gap-2.5">
+                      <span className={`w-7 h-7 rounded-xl font-black text-xs flex items-center justify-center shrink-0 mt-0.5 ${
+                        isCorrect ? 'bg-emerald-100 text-emerald-800' : 'bg-rose-100 text-rose-800'
+                      }`}>
+                        {idx + 1}
+                      </span>
+                      <h3 className="font-bold text-sm text-slate-900 leading-snug">
+                        {q.stem}
+                      </h3>
+                    </div>
 
-            return (
-              <div
-                key={q.id}
-                className="p-5 rounded-2xl border border-slate-200 bg-slate-50/40 space-y-4"
-              >
-                <div className="flex items-center justify-between">
-                  <div className="flex items-center gap-2">
-                    <span className="w-7 h-7 rounded-lg bg-[#004b91] text-white font-bold text-xs flex items-center justify-center">
-                      {q.questionNumber}
-                    </span>
-                    <span className="font-bold text-xs text-slate-800">
-                      Câu {q.questionNumber} ({q.type})
-                    </span>
+                    {isCorrect ? (
+                      <span className="px-3 py-1 bg-emerald-100 text-emerald-800 font-black text-xs rounded-xl flex items-center gap-1 shrink-0 border border-emerald-200">
+                        <CheckCircle2 className="w-4 h-4" /> Chính Xác (+1.0đ)
+                      </span>
+                    ) : (
+                      <span className="px-3 py-1 bg-rose-100 text-rose-800 font-black text-xs rounded-xl flex items-center gap-1 shrink-0 border border-rose-200">
+                        <XCircle className="w-4 h-4" /> Chưa Đúng (0.0đ)
+                      </span>
+                    )}
                   </div>
-                  {detail && (
-                    <span className="text-xs font-bold text-[#004b91] bg-blue-50 px-2.5 py-1 rounded-md border border-blue-100">
-                      Đạt {detail.earnedPoints} / {detail.maxPoints} Điểm
-                    </span>
-                  )}
-                </div>
 
-                <div className="text-xs sm:text-sm text-slate-800 leading-relaxed bg-white p-3.5 rounded-xl border border-slate-200/80">
-                  {q.stem}
-                </div>
+                  {/* 4 Options Grid with Colors */}
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs">
+                    {q.options.map(opt => {
+                      const isStudentChoice = chosen === opt.id;
+                      const isCorrectChoice = q.correctOption === opt.id;
 
-                {/* 1. Part 1 solutions */}
-                {q.type === 'TRUE_FALSE' && (
-                  <div className="space-y-2">
-                    {(q as TrueFalseQuestion).items.map((it) => {
-                      const studentVal = submission.answers.part1?.[q.id]?.[it.id];
-                      const isCorrect = studentVal === it.correctAnswer;
+                      let style = 'bg-slate-50 border-slate-200 text-slate-700';
+                      if (isCorrectChoice) {
+                        style = 'bg-emerald-50 border-emerald-300 text-emerald-900 font-bold';
+                      } else if (isStudentChoice && !isCorrect) {
+                        style = 'bg-rose-50 border-rose-300 text-rose-900 line-through';
+                      }
 
                       return (
                         <div
-                          key={it.id}
-                          className="p-3 bg-white rounded-xl border border-slate-200 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs"
+                          key={opt.id}
+                          className={`p-3 rounded-2xl border flex items-center gap-2.5 ${style}`}
                         >
-                          <div className="flex items-start gap-2 flex-1">
-                            <span className="font-mono font-bold text-[#004b91]">({it.label})</span>
-                            <span className="text-slate-700">{it.text}</span>
-                          </div>
-                          <div className="flex items-center gap-3 shrink-0">
-                            <span className="text-slate-500">
-                              Bạn chọn:{' '}
-                              <strong className={isCorrect ? 'text-emerald-600' : 'text-red-500'}>
-                                {studentVal === true ? 'Đúng' : studentVal === false ? 'Sai' : '(Chưa chọn)'}
-                              </strong>
-                            </span>
-                            <span className="font-bold text-slate-800 bg-slate-100 px-2 py-0.5 rounded-md">
-                              Đáp án: {it.correctAnswer ? 'Đúng' : 'Sai'}
-                            </span>
-                          </div>
+                          <span className={`w-6 h-6 rounded-lg flex items-center justify-center font-bold text-xs shrink-0 ${
+                            isCorrectChoice ? 'bg-emerald-600 text-white' : 'bg-white text-slate-600 border border-slate-200'
+                          }`}>
+                            {opt.id}
+                          </span>
+                          <span className="leading-snug">{opt.text}</span>
                         </div>
                       );
                     })}
                   </div>
-                )}
 
-                {/* 2. Part 2 matching solutions */}
-                {q.type === 'MATCHING' && (
-                  <div className="p-3 bg-white rounded-xl border border-slate-200 space-y-2 text-xs">
-                    <span className="font-bold text-slate-800 block">Cặp ghép nối chuẩn:</span>
-                    <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
-                      {(q as MatchingQuestion).leftItems.map((lItem) => {
-                        const correctRId = (q as MatchingQuestion).correctMatches[lItem.id];
-                        const rOpt = (q as MatchingQuestion).rightOptions.find((r) => r.id === correctRId);
-                        const studentRId = submission.answers.part2?.[q.id]?.[lItem.id];
-                        const studentOpt = (q as MatchingQuestion).rightOptions.find((r) => r.id === studentRId);
-                        const isMatchCorrect = studentRId === correctRId;
-
-                        return (
-                          <div key={lItem.id} className="p-2 bg-slate-50 rounded-lg border border-slate-200">
-                            <div className="font-bold text-slate-700">Vế [{lItem.label}]</div>
-                            <div className="text-[11px] text-slate-500">
-                              Bạn ghép:{' '}
-                              <strong className={isMatchCorrect ? 'text-emerald-600' : 'text-red-500'}>
-                                {studentOpt?.label || '(Trống)'}
-                              </strong>
-                            </div>
-                            <div className="text-[11px] font-bold text-[#004b91]">
-                              Đáp án: [{rOpt?.label}]
-                            </div>
-                          </div>
-                        );
-                      })}
-                    </div>
-                  </div>
-                )}
-
-                {/* 3. Part 3 MCQ solutions */}
-                {q.type === 'GROUPED_MCQ' && (
-                  <div className="p-3 bg-white rounded-xl border border-slate-200 space-y-2 text-xs">
-                    <div className="flex items-center justify-between">
-                      <span>
-                        Bạn chọn:{' '}
-                        <strong
-                          className={
-                            submission.answers.part3?.[q.id] === (q as GroupedMcqQuestion).correctOptionId
-                              ? 'text-emerald-600'
-                              : 'text-red-500'
-                          }
-                        >
-                          Phương án {submission.answers.part3?.[q.id] || '(Chưa chọn)'}
-                        </strong>
-                      </span>
-                      <span className="font-bold text-[#004b91] bg-blue-50 px-2 py-0.5 rounded-md">
-                        Đáp án đúng: Phương án {(q as GroupedMcqQuestion).correctOptionId}
-                      </span>
-                    </div>
-                  </div>
-                )}
-
-                {/* 4. Part 4 solutions */}
-                {(q.type === 'SHORT_ANSWER' || q.type === 'ESSAY') && (
-                  <div className="p-3 bg-white rounded-xl border border-slate-200 space-y-2 text-xs">
-                    {(q as ShortOrEssayQuestion).shortAnswerItems ? (
-                      <div className="space-y-1.5">
-                        {(q as ShortOrEssayQuestion).shortAnswerItems?.map((it) => (
-                          <div key={it.id} className="flex items-center justify-between border-b border-slate-100 pb-1">
-                            <span className="text-slate-700">21.{it.subNumber}:</span>
-                            <div className="flex items-center gap-3">
-                              <span className="text-slate-600">
-                                Bạn điền: <strong>{submission.answers.part4?.[it.id] || '(Trống)'}</strong>
-                              </span>
-                              <span className="font-bold text-purple-700">
-                                Đáp án mẫu: {it.sampleAnswer}
-                              </span>
-                            </div>
-                          </div>
-                        ))}
-                      </div>
-                    ) : (
+                  {/* Feedback: Praise when correct OR Explanation when wrong */}
+                  {isCorrect ? (
+                    <div className="p-3.5 bg-emerald-50/80 rounded-2xl border border-emerald-200 text-xs text-emerald-900 flex items-start gap-2.5">
+                      <Sparkles className="w-4 h-4 text-emerald-600 shrink-0 mt-0.5" />
                       <div>
-                        <span className="font-bold text-slate-700 block mb-1">Bài luận của bạn:</span>
-                        <p className="text-xs text-slate-600 italic bg-slate-50 p-2.5 rounded-lg">
-                          {submission.answers.part4?.['e_q21_essay'] || '(Chưa làm bài luận)'}
-                        </p>
+                        <strong>Lời khen ngợi:</strong> {q.praiseMessage || 'Xuất sắc! Bạn đã nhận diện và trả lời rất chính xác câu hỏi này.'}
                       </div>
-                    )}
+                    </div>
+                  ) : (
+                    <div className="p-3.5 bg-rose-50/70 rounded-2xl border border-rose-200 text-xs text-rose-950 flex items-start gap-2.5">
+                      <AlertCircle className="w-4 h-4 text-rose-600 shrink-0 mt-0.5" />
+                      <div className="space-y-0.5">
+                        <div>
+                          <strong>Giải thích đáp án:</strong> {q.explanation || `Phương án đúng là ${q.correctOption}.`}
+                        </div>
+                        <div className="text-slate-500 text-[11px]">
+                          Phương án bạn chọn: <strong>{chosen || 'Chưa chọn'}</strong> • Đáp án chính xác: <strong className="text-emerald-700">{q.correctOption}</strong>
+                        </div>
+                      </div>
+                    </div>
+                  )}
+
+                  {/* Highlighted Box: Lý Thuyết Vận Dụng Cần Nhớ (Key Theory for Improvement) */}
+                  <div className="p-4 bg-gradient-to-r from-blue-50/80 to-indigo-50/60 rounded-2xl border border-blue-200/90 text-xs text-[#1E3A8A] space-y-1">
+                    <div className="flex items-center gap-1.5 font-black uppercase text-[10px] text-blue-900">
+                      <BookOpen className="w-3.5 h-3.5 text-[#1E3A8A]" />
+                      <span>Lý Thuyết Vận Dụng Cần Nhớ:</span>
+                    </div>
+                    <p className="leading-relaxed font-medium text-slate-800 text-xs">
+                      {q.appliedTheory || 'Đọc hiểu sâu sắc cấu trúc ngôn ngữ và các biện pháp nghệ thuật trong văn bản.'}
+                    </p>
                   </div>
-                )}
-              </div>
-            );
-          })}
+                </div>
+              );
+            })}
+          </div>
         </div>
-      </div>
+      )}
+
+      {/* TAB 2: Essay Prompt & Submitted Text Review */}
+      {activeTab === 'essay_review' && (
+        <div className="bg-white rounded-3xl p-6 border border-slate-200 shadow-xs space-y-5">
+          {/* Prompt */}
+          <div className="p-4 bg-orange-50 border border-orange-200 rounded-2xl space-y-2">
+            <span className="text-xs font-black uppercase text-orange-950 block">
+              Phần II: Đề Bài Viết Đoạn Văn Nghị Luận (3.0 Điểm)
+            </span>
+            <p className="text-xs font-bold text-orange-900 leading-relaxed">
+              {exam.essayPrompt.prompt}
+            </p>
+          </div>
+
+          {/* Student's Essay Text */}
+          <div className="space-y-2">
+            <div className="flex items-center justify-between text-xs font-bold text-slate-700">
+              <span>Bài viết của bạn:</span>
+              <span className="font-mono text-[#1E3A8A]">
+                {submission.answers.wordCount || submission.answers.essayText.trim().split(/\s+/).filter(Boolean).length} từ
+              </span>
+            </div>
+
+            <div className="p-5 bg-slate-50 rounded-2xl border border-slate-200 text-xs font-serif leading-relaxed text-slate-800 whitespace-pre-line">
+              {submission.answers.essayText || (
+                <span className="text-slate-400 italic">Bạn chưa nhập nội dung đoạn văn.</span>
+              )}
+            </div>
+          </div>
+
+          {/* Rubric Breakdown (if graded) */}
+          {!isPendingEssay && submission.essayGrading.criteriaScores && (
+            <div className="space-y-2 pt-2 border-t border-slate-100">
+              <span className="text-xs font-black uppercase text-slate-800 block">
+                Chi Tiết Điểm Đoạn Văn Theo Rubric:
+              </span>
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs">
+                {exam.essayPrompt.rubric.map(r => (
+                  <div key={r.id} className="p-3 bg-slate-50 border border-slate-200 rounded-xl flex items-center justify-between">
+                    <span className="font-medium text-slate-700">{r.criteriaName}</span>
+                    <strong className="text-emerald-700 font-mono">
+                      {(submission.essayGrading.criteriaScores[r.id] ?? r.maxScore).toFixed(2)} / {r.maxScore}đ
+                    </strong>
+                  </div>
+                ))}
+              </div>
+            </div>
+          )}
+        </div>
+      )}
+
+      {/* TAB 3: Full Reading Passage */}
+      {activeTab === 'passage' && (
+        <div className="bg-white rounded-3xl p-6 border border-slate-200 shadow-xs space-y-4">
+          <div className="border-b border-slate-100 pb-3 space-y-1">
+            <h2 className="text-base font-black text-slate-900">
+              {exam.readingPassage.title}
+            </h2>
+            <div className="text-xs text-slate-500">
+              Tác giả: <strong>{exam.readingPassage.author}</strong> • Thể loại: <strong className="text-amber-800">{exam.readingPassage.genre}</strong>
+            </div>
+          </div>
+
+          <div className="text-xs font-serif leading-relaxed text-slate-800 whitespace-pre-line p-4 bg-slate-50 rounded-2xl border border-slate-200">
+            {exam.readingPassage.content}
+          </div>
+
+          {exam.readingPassage.source && (
+            <div className="text-xs text-right italic text-slate-500">
+              Nguồn: {exam.readingPassage.source}
+            </div>
+          )}
+        </div>
+      )}
     </div>
   );
 };
